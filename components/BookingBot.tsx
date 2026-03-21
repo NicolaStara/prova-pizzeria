@@ -1,17 +1,10 @@
 "use client";
 
-import {
-  useState,
-  useEffect,
-  useRef,
-  useCallback,
-} from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SITE_CONFIG } from "@/lib/config";
 
 const WA_NUMBER = SITE_CONFIG.whatsapp;
-
-// ── Types ──────────────────────────────────────────────────────────────────────
 
 interface Message {
   id: number;
@@ -19,14 +12,14 @@ interface Message {
   text: string;
 }
 
-interface BookingData {
-  service?: string;
+interface ReservationData {
+  persons?: string;
   day?: string;
+  time?: string;
   name?: string;
   phone?: string;
+  notes?: string;
 }
-
-// ── Helpers ────────────────────────────────────────────────────────────────────
 
 let _id = 0;
 const uid = () => ++_id;
@@ -38,13 +31,11 @@ function parseMarkdown(text: string) {
   return { __html: html };
 }
 
-function buildWhatsAppMessage(data: BookingData) {
+function buildWhatsAppMessage(data: ReservationData) {
   return encodeURIComponent(
-    `Prenotazione Meccatronica di Beniamino Maccioni\nServizio: ${data.service}\nGiorno: ${data.day}\nNome: ${data.name}\nTelefono: ${data.phone}`
+    `🍕 Prenotazione Forno Nero\n👥 Persone: ${data.persons}\n📅 Giorno: ${data.day}\n🕐 Ora: ${data.time}\n👤 Nome: ${data.name}\n📞 Telefono: ${data.phone}${data.notes ? `\n📝 Note: ${data.notes}` : ""}`
   );
 }
-
-// ── Typing indicator ───────────────────────────────────────────────────────────
 
 function TypingDots() {
   return (
@@ -52,647 +43,355 @@ function TypingDots() {
       {[0, 1, 2].map((i) => (
         <motion.span
           key={i}
-          style={{
-            width: 8,
-            height: 8,
-            borderRadius: "50%",
-            background: "rgba(255,255,255,0.3)",
-            display: "inline-block",
-          }}
+          style={{ width: 8, height: 8, borderRadius: "50%", background: "rgba(245,158,11,0.5)", display: "inline-block" }}
           animate={{ y: [0, -5, 0] }}
-          transition={{
-            repeat: Infinity,
-            duration: 0.7,
-            delay: i * 0.15,
-            ease: "easeInOut",
-          }}
+          transition={{ repeat: Infinity, duration: 0.7, delay: i * 0.15, ease: "easeInOut" }}
         />
       ))}
     </div>
   );
 }
-
-// ── Message bubble ─────────────────────────────────────────────────────────────
 
 function Bubble({ msg }: { msg: Message }) {
   const isBot = msg.from === "bot";
   return (
     <motion.div
+      initial={{ opacity: 0, y: 10, scale: 0.95 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
       style={{
         display: "flex",
         justifyContent: isBot ? "flex-start" : "flex-end",
         marginBottom: 8,
       }}
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
     >
       <div
-        style={{
-          maxWidth: "80%",
-          padding: "10px 16px",
-          fontSize: 14,
-          lineHeight: 1.6,
-          background: isBot ? "rgba(255,255,255,0.06)" : "var(--red)",
-          color: isBot ? "var(--text-primary)" : "white",
-          borderRadius: isBot ? "16px 16px 16px 4px" : "16px 16px 4px 16px",
-        }}
         dangerouslySetInnerHTML={parseMarkdown(msg.text)}
+        style={{
+          maxWidth: "82%",
+          padding: "10px 14px",
+          borderRadius: isBot ? "4px 16px 16px 16px" : "16px 4px 16px 16px",
+          background: isBot
+            ? "rgba(245,158,11,0.10)"
+            : "rgba(245,158,11,0.85)",
+          border: isBot ? "1px solid rgba(245,158,11,0.2)" : "none",
+          color: isBot ? "rgba(240,240,242,0.9)" : "#0a0a0c",
+          fontSize: 13,
+          lineHeight: 1.55,
+          fontWeight: isBot ? 300 : 500,
+        }}
       />
     </motion.div>
   );
 }
 
-// ── Quick reply pills ──────────────────────────────────────────────────────────
+type Step = "persons" | "day" | "time" | "name" | "phone" | "notes" | "confirm" | "done";
 
-function QuickReplies({
-  options,
-  onSelect,
-}: {
-  options: string[];
-  onSelect: (opt: string) => void;
-}) {
-  return (
-    <motion.div
-      style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "0 16px 12px" }}
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 8 }}
-      transition={{ duration: 0.25 }}
-    >
-      {options.map((opt) => (
-        <button
-          key={opt}
-          onClick={() => onSelect(opt)}
-          style={{
-            padding: "8px 12px",
-            fontSize: 12,
-            borderRadius: 100,
-            border: "1px solid rgba(232, 16, 46, 0.4)",
-            background: "transparent",
-            color: "#ff4d6a",
-            cursor: "pointer",
-            transition: "background 0.2s",
-            minHeight: 36,
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(232, 16, 46, 0.1)")}
-          onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-        >
-          {opt}
-        </button>
-      ))}
-    </motion.div>
-  );
-}
-
-// ── Main component ─────────────────────────────────────────────────────────────
+const TIME_SLOTS = ["12:00", "12:30", "13:00", "13:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30", "22:00"];
 
 export default function BookingBot() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [step, setStep] = useState(0);
-  const [booking, setBooking] = useState<BookingData>({});
   const [typing, setTyping] = useState(false);
-  const [inputValue, setInputValue] = useState("");
-  const [inputMode, setInputMode] = useState<null | "text" | "tel" | "date">(null);
-  const [currentOptions, setCurrentOptions] = useState<string[]>([]);
-  const [unread, setUnread] = useState(false);
-  const [initialized, setInitialized] = useState(false);
-  const [dateSelect, setDateSelect] = useState({ d: "01", m: "01", y: String(new Date().getFullYear()) });
-
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState<Step>("persons");
+  const [input, setInput] = useState("");
+  const [data, setData] = useState<ReservationData>({});
+  const [chips, setChips] = useState<string[]>([]);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const scrollToBottom = useCallback(() => {
+  const addBot = useCallback((text: string) => {
+    setTyping(true);
     setTimeout(() => {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, 50);
+      setTyping(false);
+      setMessages((m) => [...m, { id: uid(), from: "bot", text }]);
+    }, 700 + Math.random() * 400);
   }, []);
 
-  const addUserMessage = useCallback((text: string) => {
-    setMessages((prev) => [...prev, { id: uid(), from: "user", text }]);
+  const addUser = useCallback((text: string) => {
+    setMessages((m) => [...m, { id: uid(), from: "user", text }]);
   }, []);
 
-  const addBotMessage = useCallback(
-    (text: string, delay = 800) => {
-      setTyping(true);
-      setCurrentOptions([]);
-      return new Promise<void>((resolve) => {
-        setTimeout(() => {
-          setTyping(false);
-          setMessages((prev) => [...prev, { id: uid(), from: "bot", text }]);
-          scrollToBottom();
-          resolve();
-        }, delay);
-      });
-    },
-    [scrollToBottom]
-  );
-
-  const showOptions = useCallback((options: string[]) => {
-    setCurrentOptions(options);
-    setInputMode(null);
-  }, []);
-
-  const showInput = useCallback(
-    (mode: "text" | "tel" | "date") => {
-      setInputMode(mode);
-      setCurrentOptions([]);
-      if (mode !== "date") setTimeout(() => inputRef.current?.focus(), 100);
-    },
-    []
-  );
-
-  const resetBot = useCallback(() => {
-    setMessages([]);
-    setStep(0);
-    setBooking({});
-    setTyping(false);
-    setInputValue("");
-    setInputMode(null);
-    setCurrentOptions([]);
-    setInitialized(true);
-    setTimeout(() => goToStep(0), 50);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // ── Step machine ─────────────────────────────────────────────────────────────
-
-  const goToStep = useCallback(
-    async (nextStep: number, data?: Partial<BookingData>) => {
-      const merged = { ...booking, ...data };
-      if (data) setBooking(merged);
-      setInputMode(null);
-      setCurrentOptions([]);
-      setStep(nextStep);
-
-      switch (nextStep) {
-        case 0:
-          await addBotMessage(
-            "Ciao! 👋 Sono l'assistente di **Meccatronica di Beniamino Maccioni**. Come posso aiutarti?"
-          );
-          showOptions(["📅 Prenota intervento", "ℹ️ Orari & Info", "📞 Contattaci"]);
-          break;
-
-        case 1:
-          await addBotMessage("Ottimo! 🔧 Quale servizio ti serve?");
-          showOptions([
-            "Tagliando Completo",
-            "Preparazione Sportiva",
-            "Impianto Elettrico",
-            "Pneumatici & Assetto",
-            "Freni & Sospensioni",
-            "Revisione & Collaudo",
-          ]);
-          break;
-
-        case 2:
-          await addBotMessage("Perfetto! 📅 Che data preferisci?");
-          showInput("date");
-          break;
-
-        case 3:
-          await addBotMessage("Come ti chiami? 👤");
-          showInput("text");
-          break;
-
-        case 4:
-          await addBotMessage("Il tuo numero di telefono? 📱");
-          showInput("tel");
-          break;
-
-        case 5: {
-          const summary =
-            `✅ **Riepilogo prenotazione:**\n` +
-            `🔧 Servizio: ${merged.service}\n` +
-            `📅 Giorno: ${merged.day}\n` +
-            `👤 Nome: ${merged.name}\n` +
-            `📱 Tel: ${merged.phone}\n\n` +
-            `Confermi?`;
-          await addBotMessage(summary);
-          showOptions(["✅ Conferma", "✏️ Ricomincia"]);
-          break;
-        }
-
-        case 6: {
-          try {
-            const [dd, mm, yyyy] = (merged.day ?? "").split("/");
-            const isoDate = `${yyyy}-${mm}-${dd}`;
-            await fetch("/api/bookings", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                date: isoDate,
-                time: "09:00",
-                service: merged.service,
-                client: merged.name,
-                phone: merged.phone,
-              }),
-            });
-          } catch {
-            // Non blocchiamo il flusso se il backend non risponde
-          }
-          const waMsg = buildWhatsAppMessage(merged);
-          window.open(`https://wa.me/${WA_NUMBER}?text=${waMsg}`, "_blank");
-          await addBotMessage(
-            "🏎️ **Prenotazione salvata!** Ti abbiamo anche reindirizzato su WhatsApp per confermare. A presto!"
-          );
-          break;
-        }
-
-        case 10:
-          await addBotMessage(
-            `📍 Siamo in **${SITE_CONFIG.address}**\n` +
-              `⏰ Lun-Ven: **8:00 - 18:30**\n` +
-              `⏰ Sab: **8:00 - 13:00**\n` +
-              `📞 **${SITE_CONFIG.phone}**`
-          );
-          showOptions(["📅 Prenota ora", "👋 Grazie"]);
-          break;
-
-        case 11:
-          window.open(`https://wa.me/${WA_NUMBER}`, "_blank");
-          await addBotMessage(
-            "Puoi contattarci su WhatsApp per qualsiasi domanda! 💬"
-          );
-          showOptions(["📅 Prenota ora", "👋 Grazie"]);
-          break;
-      }
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [addBotMessage, booking, showInput, showOptions]
-  );
-
-  // ── Option handler ────────────────────────────────────────────────────────────
-
-  const handleOption = useCallback(
-    (opt: string) => {
-      addUserMessage(opt);
-      setCurrentOptions([]);
-
-      if (step === 0) {
-        if (opt.includes("Prenota")) goToStep(1);
-        else if (opt.includes("Orari")) goToStep(10);
-        else if (opt.includes("Contattaci")) goToStep(11);
-      } else if (step === 1) {
-        goToStep(2, { service: opt });
-      } else if (step === 5) {
-        if (opt.includes("Conferma")) goToStep(6);
-        else {
-          setBooking({});
-          goToStep(0);
-        }
-      } else if (step === 10 || step === 11) {
-        if (opt.includes("Prenota")) goToStep(1);
-        else goToStep(0);
-      }
-    },
-    [addUserMessage, goToStep, step]
-  );
-
-  // ── Date confirm ──────────────────────────────────────────────────────────────
-
-  const handleDateConfirm = useCallback(() => {
-    const { d, m, y } = dateSelect;
-    const formatted = `${d}/${m}/${y}`;
-    addUserMessage(formatted);
-    setInputMode(null);
-    goToStep(3, { day: formatted });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dateSelect, addUserMessage]);
-
-  // ── Input submit ──────────────────────────────────────────────────────────────
-
-  const handleInputSubmit = useCallback(() => {
-    const val = inputValue.trim();
-    if (!val) return;
-    addUserMessage(val);
-    setInputValue("");
-    setInputMode(null);
-
-    if (step === 2) {
-      const [y, m, d] = val.split("-");
-      const formatted = `${d}/${m}/${y}`;
-      goToStep(3, { day: formatted });
-    } else if (step === 3) goToStep(4, { name: val });
-    else if (step === 4) goToStep(5, { phone: val });
-  }, [addUserMessage, goToStep, inputValue, step]);
-
-  // ── Initialize on open ────────────────────────────────────────────────────────
-
+  // Init on open
   useEffect(() => {
-    if (open && !initialized) {
-      setInitialized(true);
-      goToStep(0);
-    }
-  }, [open, initialized, goToStep]);
+    if (!open) return;
+    if (messages.length > 0) return;
+    addBot("🍕 Benvenuto al **Forno Nero**!\n\nSono qui per aiutarti a prenotare un tavolo. Per quante persone?");
+    setChips(["1 persona", "2 persone", "3 persone", "4 persone", "5+", "Gruppo"]);
+  }, [open, messages.length, addBot]);
 
-  // ── Listen for external open-booking-bot events ───────────────────────────────
-
+  // Scroll to bottom
   useEffect(() => {
-    const handler = (e: Event) => {
-      const service = (e as CustomEvent<{ service: string }>).detail?.service;
-      setOpen(true);
-      if (!initialized) {
-        setInitialized(true);
-        goToStep(0).then(() => {
-          if (service) {
-            setTimeout(() => {
-              addUserMessage("📅 Prenota intervento");
-              goToStep(1).then(() => {
-                setTimeout(() => {
-                  addUserMessage(service);
-                  goToStep(2, { service });
-                }, 300);
-              });
-            }, 300);
-          }
-        });
-      }
-    };
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, typing]);
+
+  // Listen for external open event
+  useEffect(() => {
+    const handler = () => setOpen(true);
     window.addEventListener("open-booking-bot", handler);
     return () => window.removeEventListener("open-booking-bot", handler);
-  }, [initialized, goToStep, addUserMessage]);
+  }, []);
 
-  useEffect(() => {
-    if (!open && initialized) setUnread(true);
-  }, [open, initialized]);
+  const handleInput = useCallback((text: string) => {
+    if (!text.trim()) return;
+    addUser(text);
+    setInput("");
+    setChips([]);
 
-  useEffect(() => {
-    if (open) setUnread(false);
-  }, [open]);
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages, typing, scrollToBottom]);
-
-  // ── Shared input styles ───────────────────────────────────────────────────────
-
-  const inputStyle: React.CSSProperties = {
-    flex: 1,
-    background: "rgba(255,255,255,0.06)",
-    border: "1px solid var(--glass-border)",
-    borderRadius: 12,
-    padding: "8px 12px",
-    fontSize: 14,
-    color: "var(--text-primary)",
-    outline: "none",
-  };
-
-  const sendBtnStyle: React.CSSProperties = {
-    background: "var(--red)",
-    color: "white",
-    border: "none",
-    borderRadius: 12,
-    padding: "8px 14px",
-    fontSize: 14,
-    fontWeight: 600,
-    cursor: "pointer",
-  };
-
-  const selectStyle: React.CSSProperties = {
-    flex: 1,
-    background: "rgba(255,255,255,0.06)",
-    border: "1px solid var(--glass-border)",
-    borderRadius: 12,
-    padding: "8px 6px",
-    fontSize: 14,
-    color: "var(--text-primary)",
-    outline: "none",
-    cursor: "pointer",
-  };
-
-  // ── Render ────────────────────────────────────────────────────────────────────
+    setTimeout(() => {
+      if (step === "persons") {
+        setData((d) => ({ ...d, persons: text }));
+        setStep("day");
+        addBot(`Perfetto, un tavolo per **${text}**! 📅\n\nPer quale giorno vorreste venire?`);
+        const today = new Date();
+        const days = Array.from({ length: 7 }, (_, i) => {
+          const d = new Date(today);
+          d.setDate(today.getDate() + i + 1);
+          if (d.getDay() === 2) return null; // chiusi martedì
+          return d.toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" });
+        }).filter(Boolean) as string[];
+        setChips(days.slice(0, 5));
+      } else if (step === "day") {
+        setData((d) => ({ ...d, day: text }));
+        setStep("time");
+        addBot(`**${text}** annotato! 🕐\n\nA che ora preferite?`);
+        setChips(TIME_SLOTS);
+      } else if (step === "time") {
+        setData((d) => ({ ...d, time: text }));
+        setStep("name");
+        addBot("Ottima scelta! A che nome prenoto il tavolo?");
+      } else if (step === "name") {
+        setData((d) => ({ ...d, name: text }));
+        setStep("phone");
+        addBot(`Benvenuto **${text}**! 📱\n\nLasciami un numero di telefono per conferma.`);
+      } else if (step === "phone") {
+        setData((d) => ({ ...d, phone: text }));
+        setStep("notes");
+        addBot("Ci sono richieste speciali? Allergie, seduta esterna, occasioni speciali? (oppure scrivi *nessuna*)");
+      } else if (step === "notes") {
+        const notes = text.toLowerCase() === "nessuna" || text === "/" ? undefined : text;
+        setData((d) => ({ ...d, notes }));
+        setStep("confirm");
+        const newData = { ...data, notes };
+        addBot(
+          `📋 **Riepilogo prenotazione:**\n\n👥 ${newData.persons}\n📅 ${newData.day}\n🕐 ${newData.time}\n👤 ${newData.name}\n📞 ${newData.phone}${newData.notes ? `\n📝 ${newData.notes}` : ""}\n\nConfermi?`
+        );
+        setChips(["✅ Conferma", "✏️ Modifica"]);
+      } else if (step === "confirm") {
+        if (text.includes("Conferma")) {
+          setStep("done");
+          const msg = buildWhatsAppMessage(data);
+          addBot("Perfetto! Reindirizzo su WhatsApp per confermare la prenotazione. **A presto al Forno Nero!** 🍕🔥");
+          setTimeout(() => {
+            window.open(`https://wa.me/${WA_NUMBER}?text=${msg}`, "_blank");
+          }, 1200);
+        } else {
+          setStep("persons");
+          setData({});
+          setMessages([]);
+          setTimeout(() => {
+            addBot("Nessun problema! Ricominciamo da capo. Per quante persone vorresti prenotare?");
+            setChips(["1 persona", "2 persone", "3 persone", "4 persone", "5+", "Gruppo"]);
+          }, 100);
+        }
+      }
+    }, 100);
+  }, [step, data, addBot, addUser]);
 
   return (
-    <div className="bot-container" style={{ position: "fixed", right: 24, zIndex: 9994, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 12 }}>
-      {/* Chat window */}
+    <>
+      {/* Floating Button */}
       <AnimatePresence>
-        {open && (
-          <motion.div
+        {!open && (
+          <motion.button
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 260, damping: 20 }}
+            onClick={() => setOpen(true)}
             style={{
-              display: "flex",
-              flexDirection: "column",
-              borderRadius: 20,
-              overflow: "hidden",
-              border: "1px solid var(--glass-border)",
-              background: "var(--dark-1)",
-              width: "min(360px, calc(100vw - 24px))",
-              maxHeight: "min(560px, calc(100dvh - 100px))",
-              boxShadow: "0 25px 80px rgba(0,0,0,0.6), 0 0 40px rgba(232, 16, 46, 0.08)",
+              position: "fixed",
+              bottom: 28,
+              right: 28,
+              width: 60,
+              height: 60,
+              borderRadius: "50%",
+              background: "var(--amber)",
+              border: "none",
+              cursor: "pointer",
+              display: "grid",
+              placeItems: "center",
+              boxShadow: "0 4px 24px rgba(245,158,11,0.5)",
+              zIndex: 200,
             }}
-            initial={{ opacity: 0, y: 32, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 340, damping: 28 }}
+            aria-label="Prenota un tavolo"
           >
-            {/* Header */}
-            <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", background: "rgba(255,255,255,0.03)", borderBottom: "1px solid var(--glass-border)", flexShrink: 0 }}>
-              <div style={{ position: "relative", flexShrink: 0 }}>
-                <div style={{ width: 40, height: 40, borderRadius: "50%", background: "var(--red)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" /></svg>
-                </div>
-                <span style={{ position: "absolute", bottom: 0, right: 0, width: 12, height: 12, borderRadius: "50%", background: "#22c55e", border: "2px solid var(--dark-1)" }} />
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ fontSize: 14, fontWeight: 700, color: "var(--text-primary)", lineHeight: 1.2 }}>
-                  Meccatronica di Beniamino
-                </p>
-                <p style={{ fontSize: 12, color: "var(--text-secondary)" }}>Assistente Prenotazioni</p>
-              </div>
-              {initialized && (
-                <button
-                  onClick={resetBot}
-                  title="Ricomincia"
-                  style={{ width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "50%", background: "transparent", border: "none", color: "var(--text-secondary)", fontSize: 18, cursor: "pointer" }}
-                >
-                  ↺
-                </button>
-              )}
-            </div>
-
-            {/* Messages */}
-            <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px", display: "flex", flexDirection: "column" }}>
-              {messages.map((m) => (
-                <Bubble key={m.id} msg={m} />
-              ))}
-
-              <AnimatePresence>
-                {typing && (
-                  <motion.div
-                    style={{ display: "flex", justifyContent: "flex-start", marginBottom: 8 }}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                  >
-                    <div style={{ background: "rgba(255,255,255,0.06)", borderRadius: "16px 16px 16px 4px" }}>
-                      <TypingDots />
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Quick replies */}
-            <AnimatePresence>
-              {currentOptions.length > 0 && (
-                <QuickReplies options={currentOptions} onSelect={handleOption} />
-              )}
-            </AnimatePresence>
-
-            {/* Text / tel input */}
-            <AnimatePresence>
-              {inputMode && inputMode !== "date" && (
-                <motion.div
-                  style={{ padding: "8px 16px 16px", display: "flex", gap: 8 }}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 10 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <input
-                    ref={inputRef}
-                    type={inputMode}
-                    value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && handleInputSubmit()}
-                    placeholder={inputMode === "tel" ? "+39 000 000 0000" : "Scrivi qui…"}
-                    style={inputStyle}
-                  />
-                  <button onClick={handleInputSubmit} style={sendBtnStyle}>
-                    →
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* Date select */}
-            <AnimatePresence>
-              {inputMode === "date" && (
-                <motion.div
-                  style={{ padding: "8px 16px 16px" }}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 10 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <p style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 8 }}>
-                    Seleziona giorno / mese / anno:
-                  </p>
-                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    <select
-                      value={dateSelect.d}
-                      onChange={(e) => setDateSelect((s) => ({ ...s, d: e.target.value }))}
-                      style={selectStyle}
-                    >
-                      {Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0")).map((d) => (
-                        <option key={d} value={d}>{d}</option>
-                      ))}
-                    </select>
-                    <select
-                      value={dateSelect.m}
-                      onChange={(e) => setDateSelect((s) => ({ ...s, m: e.target.value }))}
-                      style={{ ...selectStyle, flex: 2 }}
-                    >
-                      {["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"].map((name, i) => (
-                        <option key={i} value={String(i + 1).padStart(2, "0")}>{name}</option>
-                      ))}
-                    </select>
-                    <select
-                      value={dateSelect.y}
-                      onChange={(e) => setDateSelect((s) => ({ ...s, y: e.target.value }))}
-                      style={{ ...selectStyle, flex: 1.5 }}
-                    >
-                      {[0, 1, 2].map((offset) => {
-                        const y = String(new Date().getFullYear() + offset);
-                        return <option key={y} value={y}>{y}</option>;
-                      })}
-                    </select>
-                    <button onClick={handleDateConfirm} style={{ ...sendBtnStyle, flexShrink: 0 }}>
-                      →
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
+            <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="22" fill="rgba(255,255,255,0.15)" />
+              <circle cx="32" cy="32" r="22" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" />
+              <line x1="32" y1="10" x2="32" y2="54" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" />
+              <line x1="10" y1="32" x2="54" y2="32" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" />
+              <circle cx="32" cy="22" r="5" fill="white" opacity="0.85" />
+              <circle cx="22" cy="38" r="4" fill="white" opacity="0.85" />
+              <circle cx="42" cy="38" r="4" fill="white" opacity="0.85" />
+            </svg>
+          </motion.button>
         )}
       </AnimatePresence>
 
-      {/* FAB Toggle */}
-      <div style={{ position: "relative" }}>
-        {/* Pulse ring */}
-        <motion.span
-          style={{
-            position: "absolute",
-            inset: 0,
-            borderRadius: "50%",
-            background: "var(--red)",
-          }}
-          animate={{ scale: [1, 1.5], opacity: [0.4, 0] }}
-          transition={{ repeat: Infinity, duration: 1.6, ease: "easeOut" }}
-        />
-
-        {/* Unread badge */}
-        <AnimatePresence>
-          {unread && (
-            <motion.span
-              style={{
-                position: "absolute",
-                top: -4,
-                right: -4,
-                width: 16,
-                height: 16,
-                borderRadius: "50%",
-                background: "#ef4444",
-                zIndex: 10,
-              }}
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0 }}
-            />
-          )}
-        </AnimatePresence>
-
-        <button
-          onClick={() => setOpen((v) => !v)}
-          aria-label={open ? "Chiudi chat" : "Apri chat"}
-          style={{
-            position: "relative",
-            width: 64,
-            height: 64,
-            borderRadius: "50%",
-            background: "var(--red)",
-            color: "white",
-            border: "none",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            cursor: "pointer",
-            boxShadow: "0 4px 30px rgba(232, 16, 46, 0.4)",
-            zIndex: 10,
-          }}
-        >
-          <AnimatePresence mode="wait">
-            <motion.span
-              key={open ? "close" : "open"}
-              initial={{ rotate: -30, opacity: 0, scale: 0.7 }}
-              animate={{ rotate: 0, opacity: 1, scale: 1 }}
-              exit={{ rotate: 30, opacity: 0, scale: 0.7 }}
-              transition={{ duration: 0.2 }}
-              style={{ fontSize: 26, lineHeight: 1 }}
-            >
-              {open ? "✕" : (
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>
+      {/* Chat Window */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.92, y: 20 }}
+            transition={{ type: "spring", stiffness: 300, damping: 28 }}
+            style={{
+              position: "fixed",
+              bottom: 28,
+              right: 28,
+              width: 360,
+              maxWidth: "calc(100vw - 40px)",
+              height: 520,
+              borderRadius: 20,
+              background: "rgba(10,10,12,0.95)",
+              border: "1px solid rgba(245,158,11,0.2)",
+              boxShadow: "0 24px 80px rgba(0,0,0,0.6), 0 0 40px rgba(245,158,11,0.08)",
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+              zIndex: 200,
+              backdropFilter: "blur(20px)",
+            }}
+          >
+            {/* Header */}
+            <div style={{
+              padding: "16px 20px",
+              borderBottom: "1px solid rgba(245,158,11,0.15)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              background: "rgba(245,158,11,0.06)",
+            }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <div style={{
+                  width: 36, height: 36, borderRadius: "50%",
+                  background: "rgba(245,158,11,0.15)",
+                  border: "1px solid rgba(245,158,11,0.3)",
+                  display: "grid", placeItems: "center",
+                  fontSize: 18,
+                }}>🍕</div>
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text-primary)" }}>Forno Nero</div>
+                  <div style={{ fontSize: 11, color: "var(--amber)", letterSpacing: 0.5 }}>● Online — Prenota un tavolo</div>
+                </div>
+              </div>
+              <button
+                onClick={() => setOpen(false)}
+                style={{ background: "none", border: "none", color: "var(--text-secondary)", cursor: "pointer", padding: 4, lineHeight: 1 }}
+                aria-label="Chiudi"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
+              </button>
+            </div>
+
+            {/* Messages */}
+            <div ref={scrollRef} style={{ flex: 1, overflowY: "auto", padding: "16px 14px", scrollbarWidth: "none" }}>
+              {messages.map((m) => <Bubble key={m.id} msg={m} />)}
+              {typing && (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{
+                  background: "rgba(245,158,11,0.08)", border: "1px solid rgba(245,158,11,0.15)",
+                  borderRadius: "4px 16px 16px 16px", display: "inline-block", marginBottom: 8,
+                }}>
+                  <TypingDots />
+                </motion.div>
               )}
-            </motion.span>
-          </AnimatePresence>
-        </button>
-      </div>
-    </div>
+            </div>
+
+            {/* Quick chips */}
+            {chips.length > 0 && (
+              <div style={{ padding: "0 14px 10px", display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {chips.map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => handleInput(c)}
+                    style={{
+                      padding: "6px 12px",
+                      background: "rgba(245,158,11,0.08)",
+                      border: "1px solid rgba(245,158,11,0.25)",
+                      borderRadius: 100,
+                      color: "rgba(245,158,11,0.9)",
+                      fontSize: 12,
+                      cursor: "pointer",
+                      transition: "all 0.2s",
+                      fontFamily: "var(--font-outfit)",
+                    }}
+                    onMouseEnter={(e) => { (e.target as HTMLButtonElement).style.background = "rgba(245,158,11,0.18)"; }}
+                    onMouseLeave={(e) => { (e.target as HTMLButtonElement).style.background = "rgba(245,158,11,0.08)"; }}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Input */}
+            {step !== "done" && (
+              <form
+                onSubmit={(e) => { e.preventDefault(); handleInput(input); }}
+                style={{
+                  padding: "12px 14px",
+                  borderTop: "1px solid rgba(245,158,11,0.1)",
+                  display: "flex",
+                  gap: 8,
+                }}
+              >
+                <input
+                  ref={inputRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Scrivi un messaggio..."
+                  style={{
+                    flex: 1,
+                    background: "rgba(255,255,255,0.04)",
+                    border: "1px solid rgba(245,158,11,0.15)",
+                    borderRadius: 10,
+                    padding: "10px 14px",
+                    color: "var(--text-primary)",
+                    fontSize: 13,
+                    outline: "none",
+                    fontFamily: "var(--font-outfit)",
+                  }}
+                  onFocus={(e) => { e.target.style.borderColor = "rgba(245,158,11,0.5)"; }}
+                  onBlur={(e) => { e.target.style.borderColor = "rgba(245,158,11,0.15)"; }}
+                />
+                <button
+                  type="submit"
+                  disabled={!input.trim()}
+                  style={{
+                    width: 40, height: 40,
+                    borderRadius: "50%",
+                    background: input.trim() ? "var(--amber)" : "rgba(245,158,11,0.15)",
+                    border: "none",
+                    cursor: input.trim() ? "pointer" : "default",
+                    display: "grid", placeItems: "center",
+                    transition: "all 0.2s",
+                    flexShrink: 0,
+                  }}
+                  aria-label="Invia"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={input.trim() ? "#0a0a0c" : "rgba(245,158,11,0.4)"} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" />
+                  </svg>
+                </button>
+              </form>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

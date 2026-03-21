@@ -4,9 +4,9 @@ import type { BookingResponse } from "@/lib/models/booking";
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 const FROM_EMAIL =
-  process.env.FROM_EMAIL || "noreply@meccatronica-maccioni.it";
+  process.env.FROM_EMAIL || "noreply@fornonero.it";
 const ADMIN_EMAIL =
-  process.env.ADMIN_EMAIL || "maccionibeniamino@gmail.com";
+  process.env.ADMIN_EMAIL || "info@fornonero.it";
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -37,7 +37,7 @@ function emailWrapper(content: string): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Meccatronica di Maccioni Beniamino</title>
+  <title>Forno Nero</title>
 </head>
 <body style="${brandStyle}">
   <div style="max-width:600px;margin:0 auto;padding:32px 24px;">
@@ -48,10 +48,10 @@ function emailWrapper(content: string): string {
       </div>
       <div>
         <div style="font-family:Arial,sans-serif;font-size:20px;font-weight:700;letter-spacing:2px;color:#F0F0F2;text-transform:uppercase;">
-          MECCATRONICA
+          FORNO NERO
         </div>
         <div style="font-size:11px;color:rgba(240,240,242,0.55);letter-spacing:1px;">
-          di Maccioni Beniamino — Iglesias (SU)
+          Via Toledo 42 — Napoli
         </div>
       </div>
     </div>
@@ -61,7 +61,7 @@ function emailWrapper(content: string): string {
     <!-- Footer -->
     <div style="margin-top:40px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.08);text-align:center;">
       <p style="font-size:12px;color:rgba(240,240,242,0.3);margin:0 0 6px;">
-        Meccatronica di Maccioni Beniamino
+        Forno Nero
       </p>
       <p style="font-size:12px;color:rgba(240,240,242,0.3);margin:0 0 6px;">
         Via Andromeda 14, 09016 Iglesias (SU) — Tel: +39 347 793 8753
@@ -146,7 +146,7 @@ export async function sendBookingConfirmation(
     </div>
 
     <div style="text-align:center;margin-top:28px;">
-      <a href="https://meccatronica-maccioni.it"
+      <a href="https://fornonero.it"
          style="display:inline-block;background:#E8102E;color:white;padding:12px 32px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600;letter-spacing:0.5px;">
         Visita il nostro sito
       </a>
@@ -156,7 +156,7 @@ export async function sendBookingConfirmation(
     await resend.emails.send({
       from: FROM_EMAIL,
       to: booking.email,
-      subject: "Prenotazione confermata — Meccatronica Maccioni",
+      subject: "Prenotazione confermata — Forno Nero",
       html: emailWrapper(content),
     });
     console.log(`[Email] Conferma inviata a ${booking.email}`);
@@ -187,7 +187,7 @@ export async function sendBookingNotification(
     ${bookingInfoBlock(booking)}
 
     <div style="text-align:center;margin-top:28px;">
-      <a href="https://meccatronica-maccioni.it/admin"
+      <a href="https://fornonero.it/admin"
          style="display:inline-block;background:#E8102E;color:white;padding:12px 32px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600;letter-spacing:0.5px;">
         Apri Dashboard Admin
       </a>
@@ -219,7 +219,7 @@ export async function sendReviewRequestEmail(
     return;
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://meccatronica-maccioni.it";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://fornonero.it";
   const reviewUrl = `${siteUrl}/recensione/${reviewToken}`;
 
   const content = `
@@ -228,7 +228,7 @@ export async function sendReviewRequestEmail(
     </h1>
     <p style="color:rgba(240,240,242,0.55);font-size:14px;margin:0 0 24px;line-height:1.7;">
       Ciao <strong style="color:#F0F0F2;">${booking.client}</strong>,<br/>
-      il tuo veicolo è pronto. Speriamo che il servizio ti abbia soddisfatto!<br/>
+      la tua pizza è stata perfetta. Speriamo di rivederti presto!<br/>
       Ci farebbe molto piacere leggere la tua opinione.
     </p>
 
@@ -249,7 +249,7 @@ export async function sendReviewRequestEmail(
     await resend.emails.send({
       from: FROM_EMAIL,
       to: booking.email,
-      subject: "Grazie per aver scelto Meccatronica — Lascia la tua recensione",
+      subject: "Grazie per aver scelto Forno Nero — Lascia la tua recensione",
       html: emailWrapper(content),
     });
     console.log(`[Email] Richiesta recensione inviata a ${booking.email}`);
@@ -297,7 +297,7 @@ export async function sendRevisioneReminder(booking: BookingResponse): Promise<v
     </div>
 
     <div style="text-align:center;margin-top:28px;">
-      <a href="https://meccatronica-maccioni.it/#prenota"
+      <a href="https://fornonero.it/#prenota"
          style="display:inline-block;background:#E8102E;color:white;padding:12px 32px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600;letter-spacing:0.5px;">
         Prenota la Revisione
       </a>
@@ -307,7 +307,7 @@ export async function sendRevisioneReminder(booking: BookingResponse): Promise<v
     await resend.emails.send({
       from: FROM_EMAIL,
       to: booking.email,
-      subject: "Promemoria: è quasi l'ora della revisione — Meccatronica Maccioni",
+      subject: "Promemoria: presto di nuovo da Forno Nero",
       html: emailWrapper(content),
     });
     console.log(`[Email] Promemoria revisione inviato a ${booking.email}`);

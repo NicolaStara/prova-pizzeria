@@ -2,243 +2,243 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
-export default function EngineHUD() {
+export default function PizzaScene() {
   const mountRef  = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const hoverRef  = useRef(false);
   const [visible, setVisible] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
-  // IntersectionObserver: only initialize Three.js when in viewport
   useEffect(() => {
     const el = wrapperRef.current;
     if (!el) return;
-
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
+      ([entry]) => { if (entry.isIntersecting) { setVisible(true); observer.disconnect(); } },
       { threshold: 0.1 }
     );
-
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
     if (!visible) return;
-
     const el = mountRef.current;
     if (!el) return;
 
-    // ── Renderer ────────────────────────────────────────────────────────
+    // ── Renderer ────────────────────────────────────────────────────────────
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(el.clientWidth, el.clientHeight);
     renderer.setClearColor(0x000000, 0);
     renderer.shadowMap.enabled = true;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.5;
+    renderer.toneMappingExposure = 1.4;
     el.appendChild(renderer.domElement);
 
     // ── Scene + Camera ───────────────────────────────────────────────────
     const scene  = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(36, el.clientWidth / el.clientHeight, 0.01, 1000);
-    camera.position.set(0.4, 0.9, 7.0);
+    const camera = new THREE.PerspectiveCamera(40, el.clientWidth / el.clientHeight, 0.01, 100);
+    camera.position.set(0, 3.5, 6.5);
     camera.lookAt(0, 0, 0);
 
-    // ── IBL Environment ──────────────────────────────────────────────────
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
-
     // ── Lights ───────────────────────────────────────────────────────────
-    scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-    const key = new THREE.DirectionalLight(0xffffff, 3.5);
-    key.position.set(5, 9, 6); key.castShadow = true; scene.add(key);
-    const fill = new THREE.DirectionalLight(0x4488ff, 0.9);
-    fill.position.set(-6, 2, -4); scene.add(fill);
-    const rim = new THREE.DirectionalLight(0xffffff, 1.2);
-    rim.position.set(-3, 5, -6); scene.add(rim);
-    const redGlow = new THREE.PointLight(0xe8102e, 0, 18);
-    redGlow.position.set(0, -2, 1); scene.add(redGlow);
+    scene.add(new THREE.AmbientLight(0xfff3e0, 0.5));
+    const keyLight = new THREE.DirectionalLight(0xfff0cc, 3.5);
+    keyLight.position.set(4, 8, 5);
+    keyLight.castShadow = true;
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0xff8c00, 0.8);
+    fillLight.position.set(-5, 2, -3);
+    scene.add(fillLight);
+    const warmGlow = new THREE.PointLight(0xff6b35, 0, 20);
+    warmGlow.position.set(0, 1, 0);
+    scene.add(warmGlow);
+    const amberGlow = new THREE.PointLight(0xf59e0b, 2, 15);
+    amberGlow.position.set(0, -1, 2);
+    scene.add(amberGlow);
 
-    // ── Particles ────────────────────────────────────────────────────────
-    const PARTICLE_COUNT = 180;
-    const pGeo = new THREE.BufferGeometry();
-    const pPos = new Float32Array(PARTICLE_COUNT * 3);
-    const pVel: THREE.Vector3[] = [];
-    const pOrigins: THREE.Vector3[] = [];
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
-      pPos[i * 3]     = (Math.random() - 0.5) * 0.5;
-      pPos[i * 3 + 1] = (Math.random() - 0.5) * 0.5;
-      pPos[i * 3 + 2] = (Math.random() - 0.5) * 0.5;
-      pOrigins.push(new THREE.Vector3(pPos[i*3], pPos[i*3+1], pPos[i*3+2]));
-      pVel.push(new THREE.Vector3(
-        (Math.random() - 0.5) * 4,
-        (Math.random() - 0.5) * 4,
-        (Math.random() - 0.5) * 4,
-      ));
+    // ── Pizza Group ──────────────────────────────────────────────────────
+    const pizzaGroup = new THREE.Group();
+    scene.add(pizzaGroup);
+
+    // Dough base
+    const doughGeo = new THREE.CylinderGeometry(2.0, 2.1, 0.22, 64);
+    const doughMat = new THREE.MeshStandardMaterial({ color: 0xC4832A, roughness: 0.88, metalness: 0.0 });
+    const dough = new THREE.Mesh(doughGeo, doughMat);
+    dough.castShadow = true;
+    dough.receiveShadow = true;
+    pizzaGroup.add(dough);
+
+    // Crust ring
+    const crustGeo = new THREE.TorusGeometry(2.0, 0.22, 16, 64);
+    const crustMat = new THREE.MeshStandardMaterial({ color: 0xAD6520, roughness: 0.92, metalness: 0.0 });
+    const crust = new THREE.Mesh(crustGeo, crustMat);
+    crust.rotation.x = Math.PI / 2;
+    crust.position.y = 0.11;
+    crust.castShadow = true;
+    pizzaGroup.add(crust);
+
+    // Tomato sauce layer
+    const sauceGeo = new THREE.CylinderGeometry(1.75, 1.75, 0.08, 64);
+    const sauceMat = new THREE.MeshStandardMaterial({
+      color: 0xC0392B,
+      roughness: 0.75,
+      metalness: 0.0,
+      emissive: new THREE.Color(0x7B1010),
+      emissiveIntensity: 0.2,
+    });
+    const sauce = new THREE.Mesh(sauceGeo, sauceMat);
+    sauce.position.y = 0.14;
+    pizzaGroup.add(sauce);
+
+    // Mozzarella blobs
+    const mozzaMat = new THREE.MeshStandardMaterial({ color: 0xF5F0DC, roughness: 0.65, metalness: 0.0 });
+    const mozzaPositions = [
+      [0, 0.5], [1.0, 0.3], [-0.8, 0.8], [0.5, -1.1],
+      [-1.1, -0.4], [1.2, -0.9], [-0.3, 1.3], [0.9, 1.0],
+      [-1.3, 0.6], [0.3, -0.3], [-0.5, -1.2], [1.4, 0.1],
+    ];
+    mozzaPositions.forEach(([x, z]) => {
+      const size = 0.14 + Math.random() * 0.18;
+      const geo = new THREE.SphereGeometry(size, 10, 10);
+      const blob = new THREE.Mesh(geo, mozzaMat);
+      blob.position.set(x!, 0.22 + size * 0.4, z!);
+      blob.scale.y = 0.65;
+      blob.castShadow = true;
+      pizzaGroup.add(blob);
+    });
+
+    // Cherry tomatoes
+    const tomatoMat = new THREE.MeshStandardMaterial({
+      color: 0xE74C3C,
+      roughness: 0.4,
+      metalness: 0.05,
+      emissive: new THREE.Color(0x7B0000),
+      emissiveIntensity: 0.1,
+    });
+    [[0.6, 0.7], [-0.7, -0.8], [1.0, -0.3], [-1.0, 0.5], [0.1, 1.2]].forEach(([x, z]) => {
+      const geo = new THREE.SphereGeometry(0.13, 10, 10);
+      const tom = new THREE.Mesh(geo, tomatoMat);
+      tom.position.set(x!, 0.26, z!);
+      tom.castShadow = true;
+      pizzaGroup.add(tom);
+    });
+
+    // Basil leaves (flat emerald planes)
+    const basilMat = new THREE.MeshStandardMaterial({
+      color: 0x2D7A3A,
+      roughness: 0.8,
+      metalness: 0.0,
+      side: THREE.DoubleSide,
+    });
+    [[0.3, -0.6], [-0.4, 0.9], [1.1, 0.6]].forEach(([x, z]) => {
+      const geo = new THREE.PlaneGeometry(0.35, 0.22);
+      const leaf = new THREE.Mesh(geo, basilMat);
+      leaf.position.set(x!, 0.25, z!);
+      leaf.rotation.x = -Math.PI / 2 + (Math.random() - 0.5) * 0.4;
+      leaf.rotation.z = Math.random() * Math.PI;
+      leaf.castShadow = true;
+      pizzaGroup.add(leaf);
+    });
+
+    // ── Steam Particles ──────────────────────────────────────────────────
+    const STEAM_COUNT = 120;
+    const sGeo = new THREE.BufferGeometry();
+    const sPos = new Float32Array(STEAM_COUNT * 3);
+    const sVel: { x: number; y: number; z: number; life: number; maxLife: number }[] = [];
+    for (let i = 0; i < STEAM_COUNT; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const r = Math.random() * 1.8;
+      sPos[i * 3]     = Math.cos(angle) * r;
+      sPos[i * 3 + 1] = Math.random() * 0.5;
+      sPos[i * 3 + 2] = Math.sin(angle) * r;
+      sVel.push({ x: (Math.random() - 0.5) * 0.01, y: 0.015 + Math.random() * 0.02, z: (Math.random() - 0.5) * 0.01, life: Math.random(), maxLife: 1 });
     }
-    pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
-    const pMat = new THREE.PointsMaterial({
-      color: 0xe8102e, size: 0.04, transparent: true, opacity: 0,
+    sGeo.setAttribute("position", new THREE.BufferAttribute(sPos, 3));
+    const sMat = new THREE.PointsMaterial({
+      color: 0xFFE4B5, size: 0.08, transparent: true, opacity: 0,
       blending: THREE.AdditiveBlending, depthWrite: false,
     });
-    const particles = new THREE.Points(pGeo, pMat);
-    scene.add(particles);
+    const steamParticles = new THREE.Points(sGeo, sMat);
+    scene.add(steamParticles);
 
-    // ── Model ────────────────────────────────────────────────────────────
-    const modelGroup = new THREE.Group();
-    scene.add(modelGroup);
-
-    type Part = { obj: THREE.Object3D; origin: THREE.Vector3; dir: THREE.Vector3; rotAxis: THREE.Vector3; rotSpeed: number };
-    let parts: Part[] = [];
-    let modelLoaded = false;
-
-    new GLTFLoader().load("/engine.glb", (gltf) => {
-      const model = gltf.scene;
-      const box   = new THREE.Box3().setFromObject(model);
-      const ctr   = box.getCenter(new THREE.Vector3());
-      const size  = box.getSize(new THREE.Vector3());
-      const scale = 1.8 / Math.max(size.x, size.y, size.z);
-      model.scale.setScalar(scale);
-      model.position.sub(ctr.multiplyScalar(scale));
-      model.updateMatrixWorld(true);
-
-      model.traverse((child) => {
-        if (!(child as THREE.Mesh).isMesh) return;
-        const mesh = child as THREE.Mesh;
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        const r = Math.random();
-        const mat = new THREE.MeshStandardMaterial({
-          color: r > 0.82
-            ? new THREE.Color(0xe8102e)
-            : r > 0.55
-              ? new THREE.Color(0x1a1a20)
-              : new THREE.Color(0x808088),
-          metalness: r > 0.82 ? 0.6 : 0.93,
-          roughness:  r > 0.82 ? 0.3 : 0.14,
-          emissive:   r > 0.82 ? new THREE.Color(0xe8102e) : new THREE.Color(0x000000),
-          emissiveIntensity: r > 0.82 ? 0.15 : 0,
-          envMapIntensity: 1.3,
-        });
-        mesh.material = mat;
-
-        const wp = new THREE.Vector3();
-        mesh.getWorldPosition(wp);
-        const dir = wp.clone().normalize();
-        if (dir.length() < 0.05)
-          dir.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize();
-
-        parts.push({
-          obj: mesh,
-          origin: mesh.position.clone(),
-          dir,
-          rotAxis: new THREE.Vector3(Math.random()-.5, Math.random()-.5, Math.random()-.5).normalize(),
-          rotSpeed: (Math.random() - .5) * 0.04,
-        });
-      });
-
-      modelGroup.add(model);
-      modelLoaded = true;
-      setLoaded(true);
+    // ── Ambient floating particles (flour dust) ──────────────────────────
+    const DUST_COUNT = 60;
+    const dGeo = new THREE.BufferGeometry();
+    const dPos = new Float32Array(DUST_COUNT * 3);
+    for (let i = 0; i < DUST_COUNT; i++) {
+      dPos[i * 3]     = (Math.random() - 0.5) * 8;
+      dPos[i * 3 + 1] = (Math.random() - 0.5) * 4;
+      dPos[i * 3 + 2] = (Math.random() - 0.5) * 8;
+    }
+    dGeo.setAttribute("position", new THREE.BufferAttribute(dPos, 3));
+    const dMat = new THREE.PointsMaterial({
+      color: 0xF5DEB3, size: 0.04, transparent: true, opacity: 0.25,
+      blending: THREE.AdditiveBlending, depthWrite: false,
     });
+    const dust = new THREE.Points(dGeo, dMat);
+    scene.add(dust);
 
-    // ── Animation ────────────────────────────────────────────────────────
-    let raf: number, t = 0;
-    let explodeT = 0;
-    let pAlpha   = 0;
+    setLoaded(true);
 
-    const partRots: THREE.Euler[] = [];
+    // ��─ Animation ────────────────────────────────────────────────────────
+    let raf: number;
+    let t = 0;
+    let hoverT = 0;
 
-    const easeCubic = (x: number) => x < 0.5 ? 4*x*x*x : 1 - Math.pow(-2*x+2,3)/2;
+    const easeCubic = (x: number) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
     const animate = () => {
       raf = requestAnimationFrame(animate);
       t += 0.016;
 
       const hovering = hoverRef.current;
+      if (hovering) hoverT = Math.min(1, hoverT + 0.03);
+      else hoverT = Math.max(0, hoverT - 0.02);
 
-      if (hovering) {
-        explodeT = Math.min(1, explodeT + 0.028);
-      } else {
-        explodeT = Math.max(0, explodeT - 0.018);
-      }
+      const e = easeCubic(hoverT);
 
-      const e = easeCubic(explodeT);
-      const assembled = explodeT < 0.001;
+      // Pizza slow rotation + tilt
+      pizzaGroup.rotation.y = t * (0.25 + e * 0.6);
+      pizzaGroup.rotation.x = Math.sin(t * 0.4) * 0.08 + e * 0.15;
+      pizzaGroup.position.y = Math.sin(t * 0.6) * 0.08 + e * 0.35;
 
-      modelGroup.rotation.y = t * 0.20;
-      modelGroup.rotation.x = Math.sin(t * 0.13) * 0.07;
+      // Warm glow pulses on hover
+      warmGlow.intensity = e * 12 + Math.sin(t * 2) * e * 3;
 
-      if (modelLoaded) {
-        if (partRots.length === 0) {
-          parts.forEach(() => partRots.push(new THREE.Euler(0, 0, 0)));
+      // Steam particles
+      const posAttr = sGeo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < STEAM_COUNT; i++) {
+        const v = sVel[i]!;
+        v.life += 0.012 + e * 0.015;
+        if (v.life >= 1) {
+          const angle = Math.random() * Math.PI * 2;
+          const r = Math.random() * 1.6;
+          posAttr.setXYZ(i, Math.cos(angle) * r, 0.3, Math.sin(angle) * r);
+          v.life = 0;
+        } else {
+          const lifeEase = Math.sin(v.life * Math.PI);
+          posAttr.setX(i, posAttr.getX(i) + v.x * lifeEase);
+          posAttr.setY(i, posAttr.getY(i) + v.y * (0.5 + e * 0.5));
+          posAttr.setZ(i, posAttr.getZ(i) + v.z * lifeEase);
         }
-
-        parts.forEach(({ obj, origin, dir, rotAxis, rotSpeed }, i) => {
-          const dist = e * 2.2;
-
-          if (assembled) {
-            obj.position.copy(origin);
-            obj.rotation.set(0, 0, 0);
-            partRots[i].set(0, 0, 0);
-          } else {
-            obj.position.set(
-              origin.x + dir.x * dist,
-              origin.y + dir.y * dist,
-              origin.z + dir.z * dist,
-            );
-            if (hovering && e > 0.05) {
-              partRots[i].x += rotAxis.x * rotSpeed * e;
-              partRots[i].y += rotAxis.y * rotSpeed * e;
-              partRots[i].z += rotAxis.z * rotSpeed * e;
-            } else if (!hovering) {
-              partRots[i].x *= 0.88;
-              partRots[i].y *= 0.88;
-              partRots[i].z *= 0.88;
-            }
-            obj.rotation.set(partRots[i].x, partRots[i].y, partRots[i].z);
-          }
-        });
-      }
-
-      redGlow.intensity = e * 9;
-
-      pAlpha += (e > 0.25 ? 0.1 : -0.08);
-      pAlpha  = Math.max(0, Math.min(1, pAlpha));
-      pMat.opacity = pAlpha * 0.75;
-
-      const posAttr = pGeo.attributes.position as THREE.BufferAttribute;
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
-        posAttr.setXYZ(i,
-          pOrigins[i].x + pVel[i].x * e * 0.45,
-          pOrigins[i].y + pVel[i].y * e * 0.45,
-          pOrigins[i].z + pVel[i].z * e * 0.45,
-        );
       }
       posAttr.needsUpdate = true;
-      particles.rotation.y = modelGroup.rotation.y;
+      sMat.opacity = 0.15 + e * 0.55;
+
+      // Dust slowly drifts
+      dust.rotation.y = t * 0.03;
 
       renderer.render(scene, camera);
     };
     animate();
 
-    // ── Hover events ─────────────────────────────────────────────────────
-    const onEnter = () => { hoverRef.current = true; };
-    const onLeave = () => { hoverRef.current = false; };
-    el.addEventListener("mouseenter", onEnter);
-    el.addEventListener("mouseleave", onLeave);
+    // ── Hover events ────────────────────────────────────────────────────
+    el.addEventListener("mouseenter", () => { hoverRef.current = true; });
+    el.addEventListener("mouseleave", () => { hoverRef.current = false; });
 
-    // ── Resize ───────────────────────────────────────────────────────────
+    // ── Resize ──────────────────────────────────────────────────────────
     const onResize = () => {
       renderer.setSize(el.clientWidth, el.clientHeight);
       camera.aspect = el.clientWidth / el.clientHeight;
@@ -248,8 +248,6 @@ export default function EngineHUD() {
 
     return () => {
       cancelAnimationFrame(raf);
-      el.removeEventListener("mouseenter", onEnter);
-      el.removeEventListener("mouseleave", onLeave);
       window.removeEventListener("resize", onResize);
       renderer.dispose();
       if (renderer.domElement.parentNode === el) el.removeChild(renderer.domElement);
@@ -258,60 +256,31 @@ export default function EngineHUD() {
 
   return (
     <div ref={wrapperRef} style={{ width: "100%", height: "100%", position: "relative" }}>
-      {/* Spinner placeholder — shown until Three.js model is loaded */}
       {!loaded && (
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            display: "grid",
-            placeItems: "center",
-            background: "transparent",
-            zIndex: 1,
-          }}
-        >
+        <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
           <div style={{ position: "relative", width: 64, height: 64 }}>
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                borderRadius: "50%",
-                background: "rgba(232, 16, 46, 0.15)",
-                animation: "engineSpinnerPulse 1.5s ease-in-out infinite",
-              }}
-            />
-            <div
-              style={{
-                position: "absolute",
-                inset: 8,
-                borderRadius: "50%",
-                border: "2px solid transparent",
-                borderTopColor: "var(--red)",
-                borderRightColor: "rgba(232, 16, 46, 0.3)",
-                animation: "engineSpinnerSpin 0.9s linear infinite",
-              }}
-            />
+            <div style={{
+              position: "absolute", inset: 0, borderRadius: "50%",
+              background: "rgba(245, 158, 11, 0.15)",
+              animation: "pizzaSpinnerPulse 1.5s ease-in-out infinite",
+            }} />
+            <div style={{
+              position: "absolute", inset: 8, borderRadius: "50%",
+              border: "2px solid transparent",
+              borderTopColor: "var(--amber)",
+              borderRightColor: "rgba(245, 158, 11, 0.3)",
+              animation: "pizzaSpinnerSpin 0.9s linear infinite",
+            }} />
             <style>{`
-              @keyframes engineSpinnerPulse {
-                0%, 100% { transform: scale(1); opacity: 0.6; }
-                50% { transform: scale(1.3); opacity: 1; }
-              }
-              @keyframes engineSpinnerSpin {
-                to { transform: rotate(360deg); }
-              }
+              @keyframes pizzaSpinnerPulse { 0%,100%{transform:scale(1);opacity:0.6} 50%{transform:scale(1.3);opacity:1} }
+              @keyframes pizzaSpinnerSpin  { to{transform:rotate(360deg)} }
             `}</style>
           </div>
         </div>
       )}
-      {/* Three.js mount target */}
       <div
         ref={mountRef}
-        style={{
-          width: "100%",
-          height: "100%",
-          opacity: loaded ? 1 : 0,
-          transition: "opacity 0.6s ease",
-        }}
+        style={{ width: "100%", height: "100%", opacity: loaded ? 1 : 0, transition: "opacity 0.8s ease", cursor: "pointer" }}
       />
     </div>
   );

@@ -7,7 +7,7 @@ const TWILIO_WHATSAPP_FROM = process.env.TWILIO_WHATSAPP_FROM; // es. whatsapp:+
 const OWNER_WHATSAPP = process.env.OWNER_WHATSAPP; // es. whatsapp:+39333...
 
 /**
- * Invia una notifica WhatsApp al titolare dell'officina
+ * Invia una notifica WhatsApp al titolare dell'ristorante
  * quando viene creata una nuova prenotazione.
  * Fire-and-forget: non lancia eccezioni al chiamante.
  */
@@ -58,15 +58,15 @@ export async function sendReviewRequest(
     return;
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://meccatronica-maccioni.it";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://fornonero.it";
   const reviewUrl = `${siteUrl}/recensione/${reviewToken}`;
 
   const message =
     `Ciao ${clientName}! 👋\n\n` +
-    `Il tuo veicolo è pronto e il lavoro è stato completato con successo presso Meccatronica di Maccioni Beniamino.\n\n` +
+    `Il tuo veicolo è pronto e il lavoro è stato completato con successo presso Forno Nero.\n\n` +
     `Ci farebbe molto piacere conoscere la tua opinione! Clicca qui per lasciare una recensione (ci vogliono solo 2 minuti):\n` +
     `${reviewUrl}\n\n` +
-    `Grazie per aver scelto la nostra officina! 🔧`;
+    `Grazie per aver scelto Forno Nero! 🍕`;
 
   // Normalizza il numero: rimuove spazi e assicura prefisso internazionale
   const normalizedPhone = clientPhone.replace(/\s/g, "").replace(/^0/, "+39");

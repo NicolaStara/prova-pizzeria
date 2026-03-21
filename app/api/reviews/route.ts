@@ -34,7 +34,7 @@ const SubmitSchema = z.object({
     .transform((v) => v.replace(/<[^>]*>/g, "")),
   vehicle: z
     .string()
-    .min(2, "Inserisci il modello del veicolo")
+    .min(2, "Inserisci il il nome del piatto ordinato")
     .max(80)
     .trim()
     .transform((v) => v.replace(/<[^>]*>/g, "")),

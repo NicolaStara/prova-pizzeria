@@ -70,7 +70,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const adminPassword = process.env.ADMIN_PASSWORD || "meccatronica2024";
+  const adminPassword = process.env.ADMIN_PASSWORD || "fornonero2024";
 
   if (parsed.data.password !== adminPassword) {
     // Delay per prevenire brute force
