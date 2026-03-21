@@ -1,0 +1,39 @@
+{
+  "name": "Meccatronica di Maccioni Beniamino",
+  "short_name": "Meccatronica",
+  "description": "Officina meccanica ed elettronica a Iglesias (SU). Prenota online il tuo appuntamento.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0A0C",
+  "theme_color": "#E8102E",
+  "lang": "it",
+  "categories": ["automotive", "business"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Prenota Appuntamento",
+      "short_name": "Prenota",
+      "description": "Prenota il tuo appuntamento online",
+      "url": "/#prenota"
+    },
+    {
+      "name": "Contattaci",
+      "short_name": "Contatti",
+      "description": "Trova i nostri contatti",
+      "url": "/#contatti"
+    }
+  ]
+}

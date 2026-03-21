@@ -1,0 +1,67 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files — mai committare variabili d'ambiente con segreti
+.env
+.env.local
+.env.*.local
+.env.development.local
+.env.production.local
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# IDE / editor
+.claude/
+.idea/
+.vscode/settings.json
+
+# runtime data — DB locali e dati di sviluppo
+/data/
+
+# vecchio server di sviluppo (non fa parte del progetto Next.js)
+/server/
+
+# vecchia build Vite/React (non fa parte del progetto Next.js)
+/dist/
+
+# bun
+.bun/
+
+# lockfiles di altri package manager (questo progetto usa bun.lock)
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
