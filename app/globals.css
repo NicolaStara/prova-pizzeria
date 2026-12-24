@@ -23,7 +23,7 @@ button, .tag, .btn { user-select: none; -webkit-user-select: none; }
 
 /* placca d'ottone: piena, con il filo inciso dentro il bordo */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .9rem; min-height: 3.25rem; padding: .7rem 1.5rem; border: 0; border-radius: var(--r); background: var(--b-fondo); color: var(--b-testo); box-shadow: inset 0 0 0 3px var(--b-fondo), inset 0 0 0 4px color-mix(in srgb, var(--b-testo) 38%, transparent); font-weight: 620; letter-spacing: .005em; text-decoration: none; transition: transform .16s var(--molla), background-color .2s, color .2s, box-shadow .2s; position: relative; }
-.btn b { font-weight: 620; padding-left: .9rem; border-left: 1px solid color-mix(in srgb, currentColor 40%, transparent); font-variant-numeric: tabular-nums; }
+.btn b { white-space: nowrap; font-weight: 620; padding-left: .9rem; border-left: 1px solid color-mix(in srgb, currentColor 40%, transparent); font-variant-numeric: tabular-nums; }
 .btn em { position: absolute; top: -.55rem; right: -.3rem; min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem; border-radius: 999px; background: var(--brace); color: var(--notte); font-style: normal; font-size: .85rem; line-height: 1.6rem; text-align: center; animation: tac .35s var(--molla); }
 .btn:active { transform: scale(.97); }
 .btn.vuoto-b { background: transparent; color: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 42%, transparent); }

@@ -46,15 +46,15 @@ function makeCartone(nome: THREE.Mesh) {
 /** La fotografia vera del pizzaiolo, in rilievo dentro una cornice. C'è solo se NEXT_PUBLIC_FOTO_PIZZAIOLO=1: prima serve il suo consenso */
 const STAMPA = process.env.NEXT_PUBLIC_FOTO_PIZZAIOLO === "1";
 
-/** 7 · Stasera: il cartone aperto sul bancone, la pizza che fuma */
+/** 8 · Stasera: il cartone aperto sul bancone, la pizza che fuma */
 export async function stasera(q: Qualita): Promise<Atto> {
   const group = new THREE.Group(), madre = await melanzaneDi(q.renderer, q);
   const nome = await scritta("L’eclisse", { colore: "#1a203e", alto: 0.62, px: 300, luce: 1 }), scatola = makeCartone(nome);
   await q.pausa();
   const pizza = madre.group.clone(true); pizza.children.forEach((f, i) => { const d = madre.fette[i]?.dir; f.position.set((d?.x ?? 0) * 0.012, 0, (d?.y ?? 0) * 0.012); }); pizza.traverse((o) => { if (o.name === "taglio") o.visible = false; }); pizza.position.y = S + 0.002; pizza.rotation.y = 0.5;
   scatola.group.add(pizza); group.add(scatola.group);
-  // altri cartoni pronti, chiusi e impilati
-  for (const [x, z, r, y] of [[2.55, -1.75, -0.32, 0], [2.48, -1.82, -0.18, H + S], [2.6, -1.78, -0.42, (H + S) * 2]] as const) { const c = scatola.group.clone(true); c.remove(c.children[2]); c.children[1].rotation.x = 0; c.position.set(x, y, z); c.rotation.y = r; group.add(c); }
+  // altri cartoni pronti, chiusi e impilati: più indietro dell'arco che fa il coperchio quando si chiude
+  for (const [x, z, r, y] of [[2.2, -2.75, -0.32, 0], [2.13, -2.82, -0.18, H + S], [2.25, -2.78, -0.42, (H + S) * 2]] as const) { const c = scatola.group.clone(true); c.remove(c.children[2]); c.children[1].rotation.x = 0; c.position.set(x, y, z); c.rotation.y = r; group.add(c); }
   if (STAMPA) { const s = await (await import("../fotoviva")).makeFotoViva(); s.position.set(1.92, 0, -0.1); s.rotation.y = -0.34; group.add(s); }
   await q.pausa();
   const vap = makeVapore(2.3, 2.2); vap.mesh.position.set(0, 0.16, 0.15); group.add(vap.mesh);

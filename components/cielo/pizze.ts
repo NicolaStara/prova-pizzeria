@@ -3,7 +3,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { basilico, cibo, trama } from "./cibo";
 import { disco, fascia, piatto, sopra } from "./condire";
 import { colonna, inforna, type Infornata } from "./forno";
-import { filature, matMollica, melanzana, rumore, sasso, semina } from "./ingredienti";
+import { filature, matMollica, melanzana, rumore, semina } from "./ingredienti";
 import { DEG, TAU, caso, lerp, passo, type V3 } from "./kit";
 import * as mare from "./mare";
 import { BASE, makePizza, ombreggia, taglio, type Calore, type Contatto } from "./pizza";
@@ -194,11 +194,7 @@ export async function makeConchiglia(renderer: THREE.WebGLRenderer, q: Qualita) 
   await q.pausa();
   // bottarga grattugiata: a manciate, dove cade cade
   group.updateMatrixWorld(true); for (const m of letto) m.computeBoundingSphere();
-  const mucchi = dove.map(([x, z]) => [x + (rnd() - 0.5) * 0.1, z + (rnd() - 0.5) * 0.1]), punti = Array.from({ length: q.mappa > 1500 ? 2000 : 900 }, (_, i): [number, number] => { const [x, z] = mucchi[i % mucchi.length], a = rnd() * TAU, d = 0.13 * Math.abs(rnd() + rnd() - 1) * 1.5; return [x + Math.cos(a) * d, z + Math.sin(a) * d]; });
-  const grani: { p: V3; r: V3; s: number }[] = [];
-  sopra([...letto, ...appoggi], punti).forEach((y, i) => { if (y !== undefined) grani.push({ p: [punti[i][0], y + 0.002, punti[i][1]], r: [rnd() * 6, rnd() * 6, 0], s: lerp(0.0028, 0.0072, rnd() ** 2) }); });
-  await q.pausa();
-  group.add(semina(sasso(3, 0.6, 1), cibo({ roughness: 0.55, luce: 0.12, glsl: "col = mix(C(226., 148., 30.), C(240., 184., 74.), s); ru = .5;" }), grani));
+  group.add(mare.grattugia([...letto, ...appoggi], dove.map(([x, z]) => [x + (rnd() - 0.5) * 0.1, z + (rnd() - 0.5) * 0.1]), q.mappa > 1500 ? 2000 : 900, rnd).mesh);
   ombreggia(renderer, inf, group, sotto.contatto);
   await q.pausa();
   // la valva di pane: fuori dorata, dentro mollica

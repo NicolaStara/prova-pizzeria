@@ -17,7 +17,8 @@ Il sito non è pubblicato. Tutti i dati vengono da fonti pubbliche, lette il 24 
 
 - **Logo.** La scritta e il sole nero sono ridisegnati ispirandosi al loro stile. Se esiste il logo originale in vettoriale, conviene usarlo.
 - **Cartone della pizza.** La grafica del coperchio è una proposta, non il loro cartone.
-- **Ingredienti in scena.** Le pizze 3D seguono il menu e le foto pubbliche. Cosa va in cottura e cosa dopo è un'ipotesi.
+- **Le pizze speciali.** Il menu digitale mette tra le "Pizze Speciali" solo la Nuraghe. Sul sito sono sette, scelte da noi tra quelle con un nome loro o più rappresentative: L'Eclisse, L'Eclisse di Mare, Nuraghe, Conchiglia, Stella del Sulcis, Cuore Sardo, Casareccia. L'elenco è `SPECIALI` in `lib/pizzeria.ts`; nomi, ingredienti e prezzi sono quelli del menu.
+- **Ingredienti in scena.** Le pizze 3D seguono il menu e le foto pubbliche. Cosa va in cottura e cosa dopo è un'ipotesi. Di Stella del Sulcis, Cuore Sardo e Casareccia non abbiamo foto riconoscibili: la disposizione è nostra.
 - **Nomi di marchi nel menu.** "McDonald's", "Nutella" e i personaggi Disney sono marchi registrati: conviene cambiare almeno il primo.
 - **Panettoni e colombe.** Si vedono nelle loro foto ma non nel sito: si vendono ancora?
 - **La fotografia del pizzaiolo.** Nell'ultima scena c'è una cornice con una sua foto vera (sorride con il pane in mano), messa in rilievo: lui non è ridisegnato, è ricostruito solo il muro dietro. Si vede solo in locale: i file stanno in `public/privato/`, escluso da git, si accendono con `NEXT_PUBLIC_FOTO_PIZZAIOLO=1` in `.env.development.local`, e `bun run build` li toglie da `out/`. Prima di metterla online serve il suo consenso scritto; con una foto nuova e più grande verrebbe ancora meglio.

@@ -34,6 +34,7 @@ float vn3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }
 const mat2 GIRA = mat2(.8, .6, -.6, .8);
 float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++){ s += a * vn(p); p = GIRA * p * 2.03 + 17.1; a *= .5; } return s / .97; }
+float f3(vec2 p){ return (vn(p) * .5 + vn(GIRA * p * 2.03 + 17.1) * .25 + vn(p * 4.1 + 51.7) * .16) / .91; } /* come fbm, a tre ottave: per le superfici grandi */
 /* distanza dal centro della cella più vicina, e un numero a caso per cella */
 vec2 celle(vec2 p){ vec2 i = floor(p), f = fract(p); float d = 9.; vec2 c = vec2(0.);
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++){ vec2 g = vec2(x, y), o = h22(i + g); float q = length(g + o - f); if (q < d){ d = q; c = i + g; } }

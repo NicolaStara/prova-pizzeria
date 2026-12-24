@@ -1,4 +1,5 @@
 import Aggiungi from "@/components/sito/Aggiungi";
+import Casa from "@/components/sito/Casa";
 import Cielo from "@/components/sito/Cielo";
 import Conto from "@/components/sito/Conto";
 import { Facebook, Strada, Telefono, Whatsapp } from "@/components/sito/Icone";
@@ -74,12 +75,15 @@ export default function Home() {
           <p>Il pane si apre come una valva. Dentro c’è il mare: insalata di mare, gamberoni, tonno e spada affumicati, bottarga.</p>
           <div className="azioni"><Aggiungi p={con} /><Premi azione="Chiudila" /></div>
         </Atto>
-        <Atto n={6} id="metro">
+        <Atto n={6} id="casa">
+          <Casa />
+        </Atto>
+        <Atto n={7} id="metro">
           <h2>Per una tavolata, si va al metro</h2>
           <Metro />
         </Atto>
         <Menu />
-        <Atto n={7} id="stasera">
+        <Atto n={8} id="stasera">
           <h2 className="corsivo nome">Stasera pizza?</h2>
           <Stato />
           <div className="numeri">

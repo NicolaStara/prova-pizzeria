@@ -9,8 +9,9 @@ export const ETICHETTE: [string, string][] = [
   ["peperoncini", "Peperoncini ripieni"], ["guanciale", "Guanciale"], ["cardi", "Cardi"], ["crema", "Crema di funghi"],
   ["cardoncello", "Cardoncello"], ["cipolla", "Cipolla"], ["salsiccia", "Salsiccia"], ["patate", "Patate"], ["carciofi", "Carciofi"], ["scamorza", "Pancetta e scamorza"],
   ["gamberoni", "Gamberoni"], ["bottarga", "Bottarga"], ["affumicati", "Tonno e spada affumicati"],
+  ["scampi", "Scampi"], ["capesante", "Capesante"], ["asparagi", "Asparagi di mare"], ["zucchine", "Zucchine"], ["crudo", "Prosciutto crudo"],
 ];
-const LEGGI = 0.62; // parte di ogni atto in cui si legge; nel resto passa la luna
+export const LEGGI = 0.62; // parte di ogni atto in cui si legge; nel resto passa la luna
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const passo = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
@@ -93,9 +94,9 @@ export default function Cielo() {
     const muovi = (e: PointerEvent) => {
       if (e.pointerId !== id) return;
       const dx = e.clientX - x0; if (Math.abs(dx) + Math.abs(e.clientY - y0) > 9 && !bus.press) clearTimeout(timer);
-      if (Math.abs(dx) > 9 || bus.dragging) { bus.dragging = true; const max = html.dataset.atto === "4" ? 3 : html.dataset.atto === "7" ? 0.35 : 1; bus.drag = clamp(d0 - (dx / innerWidth) * 4.2, -max, max); }
+      if (Math.abs(dx) > 9 || bus.dragging) { bus.dragging = true; const max = html.dataset.atto === "4" ? 3 : html.dataset.atto === "8" ? 0.35 : 1; bus.drag = clamp(d0 - (dx / innerWidth) * 4.2, -max, max); }
     };
-    const su = (e: Event) => { if (e instanceof PointerEvent && e.pointerId !== id) return; clearTimeout(timer); id = -1; bus.dragging = false; premi(false); };
+    const su = (e: Event) => { if (e instanceof PointerEvent && e.pointerId !== id) return; clearTimeout(timer); id = -1; if (bus.dragging && html.dataset.atto === "6" && Math.abs(bus.drag) > 0.25) bus.gira?.(Math.sign(bus.drag)); bus.dragging = false; premi(false); };
     addEventListener("pointerdown", giu); addEventListener("pointermove", muovi, { passive: true });
     for (const t of ["pointerup", "pointercancel", "blur"]) addEventListener(t, su);
     return () => {

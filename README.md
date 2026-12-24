@@ -34,7 +34,7 @@ NEXT_PUBLIC_SITE_URL=https://indirizzo-del-sito.it bun run build
 
 ## Come funziona la scena
 
-Un solo mondo Three.js resta acceso per tutta la pagina: un bancone di marmo con le otto scene in fila e la camera che ci cammina accanto. Lo scorrimento decide il punto del racconto.
+Un solo mondo Three.js resta acceso per tutta la pagina: un bancone di marmo con le nove scene in fila e la camera che ci cammina accanto. Lo scorrimento decide il punto del racconto.
 
 - `components/sito/Cielo.tsx` collega la pagina alla scena
 - `components/cielo/mondo.ts` tiene camera, luci e ordine di costruzione
@@ -42,6 +42,6 @@ Un solo mondo Three.js resta acceso per tutta la pagina: un bancone di marmo con
 - `components/cielo/pizze.ts`, `terra.ts`, `mare.ts` fanno pizze e condimenti
 - `public/ingredienti/` contiene gli ingredienti scansionati (CC0 e CC-BY); in `tel/` c'è la serie più leggera per il telefono
 
-Se il computer fatica cala la risoluzione, non la scena. Senza 3D o senza JavaScript la pagina mostra le fotografie in `public/foto/`: se una scena cambia molto, vanno rifatte.
+Se il computer fatica cala la risoluzione, non la scena. Senza 3D o senza JavaScript la pagina mostra le fotografie in `public/foto/`: se una scena cambia molto, vanno rifatte. Il menu del telefono usa `public/foto/bancone.webp`, un'immagine del bancone visto dall'alto fatta con gli stessi modelli.
 
 `archivio/forno-nero` è il sito precedente, tenuto solo come copia.

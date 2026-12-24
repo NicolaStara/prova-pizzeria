@@ -24,9 +24,10 @@ export function makeFinale(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
       float z = dist(v), f = (z - uFuoco.x) / z; f = sign(f) * max(abs(f) - .035, 0.); gl_FragColor = vec4(min(c / w, vec3(24.)), clamp(f * uFuoco.y, -.020, .020)); }`);
   // sfocato: dischetti di luce, come un obiettivo; ciò che è a fuoco non sporca lo sfondo
   const mSfoca = passo({ t: { value: meta.texture }, uCam: cam }, `varying vec2 v; uniform sampler2D t; uniform vec4 uCam;
-    void main(){ vec4 c0 = texture2D(t, v); float r0 = abs(c0.a), giro = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.2832; vec3 c = c0.rgb; float w = 1., pieno = 0.;
+    /* un riflesso di un punto solo non deve allargarsi in un quadrato */ float peso(vec3 c){ return 1. / max(1., max(c.r, max(c.g, c.b))); }
+    void main(){ vec4 c0 = texture2D(t, v); float r0 = abs(c0.a), giro = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.2832; float w = peso(c0.rgb), pieno = 0.; vec3 c = c0.rgb * w;
       for (int i = 1; i < ${piccolo ? 20 : 34}; i++){ float r = sqrt(float(i) / ${piccolo ? "20." : "34."}) * .020, a = float(i) * 2.39996 + giro; vec4 s = texture2D(t, v + vec2(cos(a) / uCam.w, sin(a)) * r); float rs = abs(s.a); if (s.a > c0.a) rs = min(rs, r0 * 1.6);
-        float k = smoothstep(r - .0016, r + .0016, rs); c += s.rgb * k; w += k; pieno += k * step(s.a, 0.); }
+        float k = smoothstep(r - .0016, r + .0016, rs), kp = k * peso(s.rgb); c += s.rgb * kp; w += kp; pieno += k * step(s.a, 0.); }
       gl_FragColor = vec4(c / w, max(smoothstep(.0007, .0030, r0), clamp(pieno / ${piccolo ? "9." : "15."}, 0., 1.))); }`);
   // ombre negli angoli: dove due cose si toccano la luce non entra
   const mOmbre = passo({ tFondo: fondo, uCam: cam, px }, `varying vec2 v; uniform vec2 px; ${FONDO}

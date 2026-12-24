@@ -150,6 +150,68 @@ export function carciofi(): Pezzo {
       col = mix(col, C(120., 74., 30.), smoothstep(.60, .85, n + s * .12) * .55); float e = smoothstep(.86, 1., abs(t.x * 2. - 1.)); col = mix(col, C(96., 66., 32.), e * .5); h = f * .0006 + n * .002; ru = mix(.34, .56, n);` }),
   };
 }
+/** Rondelle di zucchina grigliate */
+export function zucchine(): Pezzo {
+  return {
+    g: [1, 2, 3].map((k) => { const n = rumore(k * 43); return lamina((a) => 0.092 * (1 + n(Math.cos(a), Math.sin(a)) * 0.10), 0.011, pieghe(k + 60, 0.020, 8), { nu: 44, sx: 1.08 }); }),
+    m: cibo({ roughness: 0.32, luce: 0.14, glsl: `
+      float R = t.y, a = t.x * 6.2831853, n = fbm(o.xz * 28. + s * 9.), f = fbm(o.xz * 80. + 5.); col = mix(C(244., 236., 170.), C(206., 206., 108.), n); col = mix(col, C(250., 244., 200.), smoothstep(.52, .20, R) * .5);
+      vec2 c = celle(vec2(a * 2.6, R * 5. + s * 3.)); float seme = smoothstep(.30, .16, c.x) * smoothstep(.62, .50, R) * smoothstep(.16, .28, R); col = mix(col, C(232., 220., 150.), seme * .8);
+      float riga = smoothstep(.62, .92, .5 + .5 * sin((o.x + (n - .5) * .012) * 150. + s * 6.)); col = mix(col, C(128., 76., 26.), riga * smoothstep(.95, .70, R) * (.35 + .55 * n)); col = mix(col, C(196., 142., 58.), smoothstep(.56, .80, n) * .5);
+      col = mix(col, mix(C(40., 74., 22.), C(84., 122., 40.), f), smoothstep(.86, .93, R)); h = n * .0026 - riga * .0012 + seme * .0014; ru = mix(.14, .40, n);` }),
+  };
+}
+/** Pomodoro a fette, coi suoi spicchi di semi */
+export function pomodoro(): Pezzo {
+  return {
+    g: [1, 2, 3].map((k) => { const n = rumore(k * 47); return lamina((a) => 0.142 * (1 + n(Math.cos(a), Math.sin(a)) * 0.10 + 0.018 * Math.cos(a * 5 + k)), 0.014, pieghe(k + 70, 0.018, 7), { nu: 56 }); }),
+    m: cibo({ roughness: 0.2, luce: 0.12, fine: true, glsl: `
+      float R = t.y, a = t.x * 6.2831853 + s * 6.28, n = fbm(o.xz * 40. + s * 7.), setti = abs(sin(a * 2.5 + (n - .5) * .5)), gelo = smoothstep(.84, .74, R) * smoothstep(.20, .34, R) * smoothstep(.20, .42, setti);
+      vec3 polpa = mix(C(206., 44., 20.), C(236., 104., 56.), smoothstep(.3, .8, n)); polpa = mix(polpa, C(244., 168., 118.), smoothstep(.24, .08, R) * .6);
+      vec2 c = celle(vec2(a * 2.6, R * 6.)); float seme = smoothstep(.30, .18, c.x) * step(.35, c.y) * smoothstep(.3, .8, gelo); col = mix(polpa, mix(C(188., 38., 10.), C(224., 98., 24.), n), gelo); col = mix(col, C(242., 210., 134.), seme * .85); col = mix(col, C(176., 22., 10.), smoothstep(.90, .98, R));
+      col = mix(col, C(110., 34., 12.), smoothstep(.62, .85, fbm(o.xz * 22. + s * 23.)) * smoothstep(.5, 1., R) * .6); h = -gelo * .0045 + seme * .0030 + n * .0022; ru = mix(.30, .07, gelo * (1. - seme));` }),
+  };
+}
+/** Prosciutto crudo: fette larghe e sottili lasciate cadere, col filo di grasso da un lato */
+export function crudo(): Pezzo {
+  return {
+    g: [1, 2, 3, 4].map((k) => { const n = rumore(k * 53), m = rumore(k * 59 + 1); return trama(96, 26, (u, v) => {
+      const b = v * 2 - 1, a = u * 2 - 1, orlo = Math.sqrt(Math.max(0, 1 - Math.abs(a) ** 3.2)) * (1 + 0.16 * n(a * 2, 1)), x = a * 0.27, z = b * 0.135 * orlo;
+      const dune = m(a * 2.6 + b * 0.8, b * 0.9, k), grinza = Math.max(0, dune) ** 1.4 * 0.115, arriccia = Math.max(0, Math.abs(b) - 0.62) ** 1.5 * (0.10 + 0.12 * n(a * 5, b, 3));
+      return [x * (1 - grinza * 1.9) + n(b * 1.2, a, 5) * 0.030, 0.004 + grinza + Math.max(0, arriccia) + n(a * 7, b * 5, 8) * 0.0045, z + m(a * 1.6, 7) * 0.065];
+    }); }),
+    m: cibo({ roughness: 0.26, luce: 0.20, doppia: true, glsl: `
+      vec2 q = vec2(t.x * 3.6 + s * 11., t.y * 1.5); float n = fbm(q * 1.3), f = fbm(vec2(q.x * 1.1 + s * 3., q.y * 13.)), orlo = t.y + (fbm(vec2(q.x * .9, s * 9.)) - .5) * .20, grasso = smoothstep(.86, .91, orlo), vena = smoothstep(.84, .98, 1. - abs(fbm(vec2(q.x * .55 + s * 5., q.y * 2.4)) * 2. - 1.));
+      col = mix(C(158., 42., 44.), C(206., 92., 82.), smoothstep(.25, .8, n * .7 + f * .3)); col = mix(col, C(234., 164., 146.), vena * .42); col = mix(col, mix(C(250., 228., 208.), C(240., 198., 172.), n), grasso); col = mix(col, C(120., 30., 32.), smoothstep(.10, .0, orlo) * .5);
+      h = f * .0009 + n * .0018; ru = mix(.14, .36, n);` }),
+  };
+}
+/** Gocce d'olio al peperoncino */
+export function olioPiccante(): Pezzo {
+  return {
+    g: [1, 2, 3].map((k) => { const n = rumore(k * 61); return trama(24, 8, (u, v) => { const a = -u * TAU, q = 1 - v, r = 0.042 * (1 + n(Math.cos(a) * 1.5, Math.sin(a) * 1.5) * 0.55) * q; return [Math.cos(a) * r * 1.2, 0.0075 * (1 - q ** 3), Math.sin(a) * r]; }, true); }),
+    m: cibo({ roughness: 0.06, luce: 0.16, glsl: "float n = vn(o.xz * 90. + s * 7.); col = mix(C(226., 92., 10.), C(196., 44., 8.), smoothstep(.35, .8, n)); ru = .05;" }),
+  };
+}
+/** Metà carciofo tagliato per il lungo: gambo, cuore, fieno, e le foglie una dentro l'altra fino alla punta */
+const TAGLIO: [number, number][] = [[0, 1.18], [0.09, 1.02], [0.15, 0.91], [0.29, 0.86], [0.32, 0.67], [0.49, 0.58], [0.50, 0.38], [0.62, 0.24], [0.61, -0.05], [0.51, -0.36], [0.31, -0.55], [0.17, -0.63], [0.155, -0.90], [0, -0.94]];
+const mezzoCarciofo = new THREE.SplineCurve(TAGLIO.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(200).map(({ x, y }) => [Math.atan2(y - 0.05, x), Math.hypot(x, y - 0.05)]);
+const carciofo = (a: number) => { const f = Math.atan2(Math.sin(a), Math.abs(Math.cos(a))), i = Math.max(1, mezzoCarciofo.findIndex(([q]) => q <= f)), [a0, r0] = mezzoCarciofo[i - 1], [a1, r1] = mezzoCarciofo[i]; return lerp(r0, r1, Math.min(1, Math.max(0, (a0 - f) / Math.max(1e-6, a0 - a1)))); };
+export function carciofiAMeta(): Pezzo {
+  const R = 0.150;
+  return {
+    g: [1, 2, 3].map((k) => { const n = rumore(k * 67), p = pieghe(k + 80, 0.022, 8); return lamina((a) => carciofo(a) * R * (1 + n(Math.cos(a), Math.sin(a)) * 0.10), 0.026, (x, z) => p(x, z) - x * x * 1.6, { nu: 150 }); }),
+    m: cibo({ roughness: 0.34, luce: 0.12, fine: true, glsl: `
+      vec2 q = o.xz / ${R.toFixed(3)}; q.y += .05; float n = fbm(o.xz * 30. + s * 9.), f = fbm(vec2(o.x * 150. + s * 5., o.z * 26.)), X = abs(q.x + (n - .5) * .06);
+      float su = q.y > 0. ? q.y / 1.20 : -q.y / .66, largo = .66 * pow(max(0., 1. - su * su), q.y > 0. ? .72 : .5) + .001, k = X / largo;
+      float strato = k * 4.6 + n * .35, giu = fract(strato), af = fwidth(strato), nitido = 1. - smoothstep(.22, .55, af), piega = smoothstep(.0, max(.14, af * 1.6), 1. - giu) * giu, riga = smoothstep(.50, .04, giu) * smoothstep(.0, max(.10, af * 1.4), giu) * smoothstep(.85, 1.05, strato) * nitido, fuori = smoothstep(.45, 1., k);
+      float cuore = smoothstep(.40, .33, length(vec2(q.x * .92, q.y + .36))), gambo = smoothstep(.19, .15, X) * smoothstep(-.52, -.62, q.y), fieno = smoothstep(.24, .15, length(vec2(q.x, (q.y - .06) * .72))) * (1. - cuore);
+      col = mix(C(238., 228., 164.), C(188., 192., 104.), piega); col = mix(col, C(118., 134., 58.), fuori * .72); col = mix(col, C(134., 84., 92.), smoothstep(.30, .85, q.y) * smoothstep(.75, .25, k) * .42);
+      col = mix(col, C(96., 98., 40.), riga * .72); col = mix(col, C(250., 240., 200.), max(cuore, gambo) * .88); col = mix(col, mix(C(214., 178., 140.), C(166., 120., 104.), f), fieno * .85);
+      float griglia = smoothstep(.70, .95, .5 + .5 * sin(o.z * 128. + s * 9.)) * smoothstep(.32, .60, n), orlo = smoothstep(.86, 1., t.y); col = mix(col, C(110., 62., 24.), clamp(griglia * .55 + orlo * (.25 + .5 * smoothstep(.2, 1., q.y)) + smoothstep(.66, .84, n + s * .08) * .5, 0., .85));
+      h = -riga * .0022 + f * .0010 * (fieno + .3) + n * .0022; ru = mix(.16, .44, n);` }),
+  };
+}
 /** Olive nere, intere, con il buco */
 export function olive(): Pezzo {
   return {

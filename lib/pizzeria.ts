@@ -25,6 +25,9 @@ export function pizza(nome: string) {
   throw new Error(`Nel menu non c'è: ${nome}`);
 }
 
+/** Le pizze della casa: hanno il nome del locale o della zona, o una forma tutta loro. La scelta è del sito, vedi DA-CONFERMARE.md */
+export const SPECIALI = ["L’Eclisse", "L’Eclisse di Mare", "Nuraghe, 5 strati sovrapposti", "Conchiglia", "Stella del Sulcis", "Cuore Sardo", "Casareccia"].map(pizza);
+
 export type Gusto = "Margherita" | "Terra" | "Mare";
 /** La pizza al metro del menu che corrisponde a due gusti. Un metro di sola margherita non c'è: resta null */
 export function alMetro(intero: boolean, a: Gusto, b: Gusto): Pizza | null {

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { LUCE, type Atto, type Luce, type Qualita, type Vista } from "./atto";
 import { forno } from "./atti/forno";
 import { impasto } from "./atti/impasto";
-import { conchiglia, eclisse, metro, nuraghe } from "./atti/speciali";
+import { casa, conchiglia, eclisse, metro, nuraghe } from "./atti/speciali";
 import { stasera } from "./atti/stasera";
 import { totalita, vistaEroe } from "./atti/totalita";
 import { makeMondoBlu } from "./banco";
@@ -17,9 +17,9 @@ import { provaContatto } from "./pizza";
 /* u = posizione nel racconto. Ogni atto i occupa [i, i+.5] mentre si legge e [i+.5, i+1] mentre si cammina verso il prossimo:
    le scene stanno in fila sullo stesso bancone e la camera non stacca mai. La luna dell'apertura scende e diventa la palla di pasta.
    Gli atti si costruiscono in sottofondo: se si arriva dove non è ancora pronto, la pietra resta in penombra finché non c'è */
-const FABBRICHE: ((q: Qualita) => Promise<Atto>)[] = [totalita, impasto, forno, eclisse, nuraghe, conchiglia, metro, stasera];
+const FABBRICHE: ((q: Qualita) => Promise<Atto>)[] = [totalita, impasto, forno, eclisse, nuraghe, conchiglia, casa, metro, stasera];
 /** dove sta ogni scena; il mare è attorno alla Conchiglia */
-const POSTI: V3[] = [[0, 1.5, 0], [8, 0, 0], [17, 0, 0], [25.5, 0, 0], [35, 0, 0], [43.5, 0, 0], [53.5, 0, 0], [67.5, 0, 0]], MARE = 5;
+const POSTI: V3[] = [[0, 1.5, 0], [8, 0, 0], [17, 0, 0], [25.5, 0, 0], [35, 0, 0], [43.5, 0, 0], [55, 0, 0], [67, 0, 0], [81, 0, 0]], MARE = 5;
 const ATTESA: Vista = { az: -10, el: 24, t: [0, 0.3, 0], w: 2.8, h: 2.4 };
 const ULTIMO = FABBRICHE.length - 1, PRIMA_DEL_MENU = ULTIMO - 1; // tra questi due c'è il menu, che copre la scena
 export type Campo = { x: number; y: number; w: number; h: number };
@@ -49,7 +49,7 @@ export function createMondo(canvas: HTMLCanvasElement, opts: Opz): MondoApi {
 
   /** come le ombre disegnano ogni forma: una o tante copie, un lato o due, con tinta o con buchi. Stessi parametri di three, così i programmi sono gli stessi */
   const ombre = new THREE.Group(), pezzo = new THREE.PlaneGeometry(), bianco = new THREE.Texture();
-  for (const o of [{ side: THREE.BackSide }, { side: THREE.DoubleSide }, { side: THREE.DoubleSide, alphaTest: 0.5 }, { side: THREE.BackSide, map: bianco }, { side: THREE.DoubleSide, map: bianco }]) { const m = new THREE.MeshDepthMaterial(o); ombre.add(new THREE.Mesh(pezzo, m)); if (!("map" in o)) ombre.add(new THREE.InstancedMesh(pezzo, m.clone(), 1)); }
+  for (const o of [{ side: THREE.BackSide }, { side: THREE.DoubleSide }, { side: THREE.DoubleSide, alphaTest: 0.5 }, { side: THREE.BackSide, map: bianco }, { side: THREE.DoubleSide, map: bianco }]) { const m = new THREE.MeshDepthMaterial(o); ombre.add(new THREE.Mesh(pezzo, m), new THREE.InstancedMesh(pezzo, m.clone(), 1)); }
   if (luna.mesh.customDepthMaterial) ombre.add(new THREE.Mesh(luna.mesh.geometry, luna.mesh.customDepthMaterial));
 
   /* ── misure ── */

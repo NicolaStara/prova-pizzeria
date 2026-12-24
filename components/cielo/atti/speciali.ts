@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { LUCE, type Atto, type Qualita } from "../atto";
 import { bus } from "../bus";
+import { GIRO, LEGNO, ALTO, makeCasa } from "../casa";
 import { makeIntarsio } from "../intarsio";
-import { DEG, clamp01, lerp, passo, type V3 } from "../kit";
+import { DEG, TAU, clamp01, lerp, passo, type V3 } from "../kit";
 import { makeConchiglia, makeEclisse, makeMetro, makeNuraghe } from "../pizze";
 import { makeVapore } from "../banco";
 
@@ -63,7 +64,31 @@ export async function conchiglia(q: Qualita): Promise<Atto> {
   };
 }
 
-/** 6 · Al metro: la camera corre radente da un capo all'altro mentre piovono i condimenti, poi si alza e la pizza c'è tutta.
+/** 6 · Le altre della casa: quattro pizze su un tagliere tondo che gira. Scorrendo ne arriva davanti una alla volta, le altre aspettano sfocate */
+export async function casa(q: Qualita): Promise<Atto> {
+  const group = new THREE.Group(), pz = await makeCasa(q.renderer, q, q.piccolo), vap = makeVapore(2.2, 1.7); vap.mesh.position.set(0, 0.2, -0.3); group.add(pz.group, vap.mesh);
+  const quale = (k: number) => passo(0.195, 0.305, k) + passo(0.445, 0.555, k) + passo(0.695, 0.805, k); // da 0 a 3, con una sosta su ognuna
+  const da = (j: number): [number, number] => [j ? j / 4 + 0.05 : -1, j < 3 ? (j + 1) / 4 - 0.035 : 1.2];
+  const atto: Atto = {
+    group, inf: pz.inf, apertura: 0.030,
+    luce: { ...LUCE, ombra: 4.0 }, banco: { lume: (k) => [0.42, lerp(-60, 60, k), 0.95, 1], farina: 0.10, pezzo: [0, -GIRO, 0, LEGNO, ALTO] },
+    vista: (k, stretto) => ({ az: lerp(-6, 16, k), el: 37, t: [stretto ? 0 : -0.05, 0.16, stretto ? -0.22 : -0.20], w: stretto ? 2.2 : 2.55, h: 2.2 }),
+    etichette: {
+      asparagi: [...da(0), pz.segno("asparagi", -0.60, -0.10)], capesante: [...da(0), pz.segno("capesante", 0.05, -0.05)], scampi: [...da(0), pz.segno("scampi", 0.45, 0.35)],
+      zucchine: [...da(1), pz.segno("zucchine", -0.70, 0.45)], gamberoni: [...da(1), pz.segno("gamberoni", 0.45, 0.05)],
+      carciofi: [...da(2), pz.segno("carciofi", 0.45, -0.25)], bottarga: [...da(2), pz.segno("bottarga", -0.15, 0.25)],
+      cardoncello: [...da(3), pz.segno("cardoncello", -0.70, 0.05)], crudo: [...da(3), pz.segno("crudo", 0.15, -0.35)], salsiccia: [...da(3), pz.segno("salsiccia", 0.30, 0.62)],
+    },
+    update({ k, e, p, time, fermo, drag }) {
+      const x = quale(k), j = Math.round(x); bus.casa = j;
+      pz.tagliere.rotation.y = -x * (TAU / 4) - e * 1.1 - drag * 0.7 + (fermo ? 0 : Math.sin(time * 0.3) * 0.02);
+      pz.alza(j, p < 0.004 ? 0 : passo(0, 0.9, p), fermo ? 0 : time); vap.u.uT.value = fermo ? 3 : time; vap.u.uA.value = 1 - Math.abs(x - j) * 2; atto.vivo = p > 0.004;
+    },
+  };
+  return atto;
+}
+
+/** 7 · Al metro: la camera corre radente da un capo all'altro mentre piovono i condimenti, poi si alza e la pizza c'è tutta.
     Il metro è intarsiato nel marmo. Lunghezza e gusti li sceglie chi legge: a ogni cambio ripiove */
 export async function metro(q: Qualita): Promise<Atto> {
   const group = new THREE.Group(), pz = await makeMetro(q.renderer, { ...q, raggi: Math.round(q.raggi * 0.8) }), L = (pz.AS + 0.95) * 2, oro = await makeIntarsio(L, q.piccolo);

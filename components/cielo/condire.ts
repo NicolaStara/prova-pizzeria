@@ -13,6 +13,16 @@ export const fascia = (x0: number, x1: number, z: number): Zona => (rnd) => [x0 
 export function piatto(inf: Infornata, seme: number) {
   const rnd = caso(seme), presi: [number, number, number][] = [], cadute: { mm: THREE.InstancedMesh[]; posti: Posto[] }[] = [];
   const O = new THREE.Object3D();
+  /** ogni forma coi suoi posti; più strati (guscio e mollusco) stanno insieme */
+  const semina1 = (dove: THREE.Object3D, strati: Pezzo[], gruppi: Posto[][]) => {
+    const tutti: THREE.InstancedMesh[] = [];
+    gruppi.forEach((posti, k) => {
+      if (!posti.length) return;
+      const mm = strati.map(({ g, m }) => semina(g[k], m, posti));
+      mm.forEach((m) => dove.add(m)); cadute.push({ mm, posti }); tutti.push(...mm);
+    });
+    return tutti;
+  };
   return {
     presi, rnd,
     /** n pezzi in una zona. r ingombro, alto quanto sta sopra la pasta, storto quanto può inclinarsi, evita: false per ciò che si posa su tutto */
@@ -28,13 +38,30 @@ export function piatto(inf: Infornata, seme: number) {
         gruppi[i % quante].push({ p: [x, BASE + inf.cotta.quota(x, z) + (o.alto ?? 0.012), z], r: [(rnd() - 0.5) * 2 * st, rnd() * TAU, (rnd() - 0.5) * 2 * st], s: s0 + (s1 - s0) * rnd() });
         i++;
       }
-      const tutti: THREE.InstancedMesh[] = [];
-      gruppi.forEach((posti, k) => {
-        if (!posti.length) return;
-        const mm = strati.map(({ g, m }) => semina(g[k], m, posti));
-        mm.forEach((m) => dove.add(m)); cadute.push({ mm, posti }); tutti.push(...mm);
+      return semina1(dove, strati, gruppi);
+    },
+    /** pezzi messi uno per uno: distanza dal centro, angolo in gradi, giro rispetto al raggio, ingombro, altezza, inclinazione verso fuori, misura */
+    disponi(dove: THREE.Object3D, pezzi: Pezzo | Pezzo[], posti: { d: number; a: number; giro?: number; r?: number; alto?: number; su?: number; s?: number }[]) {
+      const strati = Array.isArray(pezzi) ? pezzi : [pezzi]; if (!strati.length) return [];
+      const quante = strati[0].g.length, gruppi: Posto[][] = Array.from({ length: quante }, () => []);
+      posti.forEach(({ d, a, giro = 0, r = 0, alto = 0.012, su = 0, s = 1 }, i) => {
+        const an = (a * TAU) / 360, x = Math.cos(an) * d, z = Math.sin(an) * d; if (r) presi.push([x, z, r]);
+        gruppi[i % quante].push({ p: [x, BASE + inf.cotta.quota(x, z) + alto, z], r: [0, -an + (giro * TAU) / 360, su], s });
       });
-      return tutti;
+      return semina1(dove, strati, gruppi);
+    },
+    /** pezzi già sparsi da altri: si alzano con tutto il resto */
+    tieni(dove: THREE.Object3D, { mesh, posti }: { mesh: THREE.InstancedMesh; posti: Posto[] }) { dove.add(mesh); cadute.push({ mm: [mesh], posti }); },
+    /** 0 posati, 1 sollevati e sparpagliati in aria, che girano piano */
+    alza(k: number, time: number) {
+      for (const { mm, posti } of cadute) {
+        posti.forEach(({ p, r = [0, 0, 0] as V3, s }, i) => {
+          const via = (Math.abs(Math.sin(p[0] * 91.7 + p[2] * 47.3)) * 43758.5) % 1, t = smooth(clamp01(k * 1.35 - via * 0.35)), o = Math.sin(time * 0.9 + via * 20) * 0.03 * t;
+          O.position.set(p[0] * (1 + t * 0.16), p[1] + t * (0.22 + via * 0.85) + o, p[2] * (1 + t * 0.16)); O.rotation.set(r[0] + t * (via - 0.5) * 1.6, r[1] + t * (via * 7 % 1 - 0.5) * 2.2, r[2] + t * (via * 13 % 1 - 0.5) * 1.6); O.scale.setScalar(s as number);
+          O.updateMatrix(); for (const m of mm) m.setMatrixAt(i, O.matrix);
+        });
+        for (const m of mm) m.instanceMatrix.needsUpdate = true;
+      }
     },
     /** 0 tutto in aria, 1 tutto posato: gli ingredienti piovono uno dopo l'altro. quando: a che punto è la pioggia sopra ogni x */
     cala(k: number, alto = 2.4, quando?: (x: number) => number) {
