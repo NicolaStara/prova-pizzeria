@@ -7,7 +7,7 @@ const FINESTRA = [12, 302, -2, 298] as const; // la parte di foto che si vede: s
 const FONDO = 0.30, ORLO = 0.075, SOTTO = 0.155; // la cornice: profondità, bordo, e bordo basso più alto come in una Polaroid
 
 export async function makeFotoViva() {
-  const l = new THREE.TextureLoader(), via = "/privato/", colore = async (n: string) => { const t = await l.loadAsync(`${via}${n}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const l = new THREE.TextureLoader(), via = "/foto/pizzaiolo/", colore = async (n: string) => { const t = await l.loadAsync(`${via}${n}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   const [sfondo, figura, mani, img] = await Promise.all([colore("sfondo"), colore("figura"), colore("mani"), new THREE.ImageLoader().loadAsync(`${via}rilievo.webp`)]);
   const c = new OffscreenCanvas(LARGA, ALTA).getContext("2d")!; c.drawImage(img, 0, 0, LARGA, ALTA); const px = c.getImageData(0, 0, LARGA, ALTA).data;
   const g = new THREE.Group(), [x0, x1, y0, y1] = FINESTRA, w = (x1 - x0) * PX, h = (y1 - y0) * PX, cx = (x0 + x1) / 2;

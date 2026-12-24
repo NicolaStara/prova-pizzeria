@@ -2,13 +2,14 @@ import Aggiungi from "@/components/sito/Aggiungi";
 import Casa from "@/components/sito/Casa";
 import Cielo from "@/components/sito/Cielo";
 import Conto from "@/components/sito/Conto";
-import { Facebook, Strada, Telefono, Whatsapp } from "@/components/sito/Icone";
+import { Facebook, Instagram, Strada, Telefono, Whatsapp } from "@/components/sito/Icone";
 import Menu from "@/components/sito/Menu";
 import Metro from "@/components/sito/Metro";
 import Premi from "@/components/sito/Premi";
 import Stato from "@/components/sito/Stato";
 import Testata from "@/components/sito/Testata";
-import { LOCALE, SITO, pizza } from "@/lib/pizzeria";
+import { ECCEZIONI } from "@/lib/orari";
+import { LOCALE, ORDINI_WHATSAPP, SITO, pizza } from "@/lib/pizzeria";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import "./home.css";
@@ -29,9 +30,10 @@ function Atto({ n, id, lato = "", children }: { n: number; id: string; lato?: st
 /** La scheda del locale per i motori di ricerca: solo dati pubblici */
 const SCHEDA = {
   "@context": "https://schema.org", "@type": "Restaurant", "@id": `${SITO}/#locale`, name: LOCALE.nome, url: SITO, image: `${SITO}/opengraph-image.jpg`, servesCuisine: "Pizza", currenciesAccepted: "EUR",
-  telephone: LOCALE.fissoTel, hasMenu: `${SITO}/#menu`, sameAs: [LOCALE.facebook], hasMap: LOCALE.mappa,
+  telephone: LOCALE.fissoTel, hasMenu: `${SITO}/#menu`, sameAs: [LOCALE.facebook, LOCALE.instagram], legalName: LOCALE.ragione, vatID: LOCALE.piva, hasMap: LOCALE.mappa,
   address: { "@type": "PostalAddress", streetAddress: LOCALE.via, postalCode: LOCALE.cap, addressLocality: LOCALE.citta, addressRegion: LOCALE.prov, addressCountry: "IT" },
   openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "17:00", closes: "22:00" },
+  specialOpeningHoursSpecification: Object.entries(ECCEZIONI).map(([g, si]) => ({ "@type": "OpeningHoursSpecification", validFrom: g, validThrough: g, opens: si ? "17:00" : "00:00", closes: si ? "22:00" : "00:00" })),
 };
 
 export default function Home() {
@@ -88,13 +90,13 @@ export default function Home() {
           <Stato />
           <div className="numeri">
             <a href={`tel:${LOCALE.fissoTel}`}><Telefono size={22} /><span>{LOCALE.fisso}</span></a>
-            <a href={`https://wa.me/${LOCALE.wa}`} target="_blank" rel="noopener noreferrer"><Whatsapp size={22} /><span>{LOCALE.cell}</span></a>
+            {ORDINI_WHATSAPP ? <a href={`https://wa.me/${LOCALE.wa}`} target="_blank" rel="noopener noreferrer"><Whatsapp size={22} /><span>{LOCALE.cell}</span></a> : <a href={`tel:${LOCALE.cellTel}`}><Telefono size={22} /><span>{LOCALE.cell}</span></a>}
           </div>
           <p>{LOCALE.via}, {LOCALE.cap} {LOCALE.citta}<br />Dalle 17:00 alle 22:00. Martedì chiuso.<br />Solo asporto: ordini, passi, ritiri.</p>
           <div className="azioni"><a className="btn" href={LOCALE.mappa} target="_blank" rel="noopener noreferrer"><Strada /><span>Portami lì</span></a><Premi azione="Chiudi il cartone" /></div>
         </Atto>
       </main>
-      <footer className="piede"><p>{LOCALE.nome}, {LOCALE.via}, {LOCALE.citta} ({LOCALE.prov})</p><nav aria-label="Pagine legali"><a href={LOCALE.facebook} target="_blank" rel="noopener noreferrer"><Facebook size={16} /> Facebook</a><Link href="/privacy">Privacy</Link><Link href="/crediti">Crediti</Link></nav></footer>
+      <footer className="piede"><p>{LOCALE.ragione}, {LOCALE.via}, {LOCALE.citta} ({LOCALE.prov}). P.&nbsp;IVA&nbsp;{LOCALE.piva}</p><nav aria-label="Pagine legali"><a href={LOCALE.facebook} target="_blank" rel="noopener noreferrer"><Facebook size={16} /> Facebook</a><a href={LOCALE.instagram} target="_blank" rel="noopener noreferrer"><Instagram size={16} /> Instagram</a><Link href="/privacy">Privacy</Link></nav></footer>
       <Conto />
     </>
   );

@@ -1,0 +1,23 @@
+Licenze dei modelli 3D
+
+Le pizze, il forno e il cartone sono modellati per questo sito. Gli ingredienti sparsi, le conchiglie e il marmo partono da scansioni 3D di altri autori, alleggerite e adattate.
+
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/deed.it
+CC0: https://creativecommons.org/publicdomain/zero/1.0/deed.it
+
+Pomodorini: "Cherry Tomato", Moshe Caine, https://sketchfab.com/3d-models/none-01e9b3bcc92545f1a2fd713c11cbc4c9, CC BY 4.0
+Aglio: "Garlic", Moshe Caine, https://sketchfab.com/3d-models/none-233ab4b716ef4d14a03148f50868a01b, CC BY 4.0
+Aglio aperto: "Garlic", mjk, https://sketchfab.com/3d-models/none-4faddcf2b8df434dbd159d30e69d2983, CC BY 4.0
+Cipolla: "Onion 3D Scan", Arkify 3D, https://sketchfab.com/3d-models/none-b0400e7df7134b8ca46d9db6a7522a83, CC BY 4.0
+Peperoncino: "Red Fresno Pepper 3D Scan", Arkify 3D, https://sketchfab.com/3d-models/none-a19916a62ebb40d08d2f2c7cb279de1b, CC BY 4.0
+Fungo: "Mushroom (Photogrammetry)", Meshfinder, https://sketchfab.com/3d-models/none-299a471769584830b5bb14cf879a16fb, CC BY 4.0
+Carciofo: "Artichoke", seanhepburn, https://sketchfab.com/3d-models/none-d458f41feaf647c7aa113af170919140, CC BY 4.0
+Limone: "Lemon", Dan-Levi Tømta, https://sketchfab.com/3d-models/none-90f3ef440b4740818957fd5f4b44abd7, CC BY 4.0
+Patata: "Potato", xtremederpie, https://sketchfab.com/3d-models/none-2923d2d399c84b2399aad9b558c39a96, CC BY 4.0
+Cozza chiusa: "Mussel Shell (polished)", RISD Nature Lab, https://sketchfab.com/3d-models/none-4b5815cf0cbc421d99f0b1a9c03e047b, CC BY 4.0
+Cozza aperta: "Blue Mussel Shell - Mytilus edulis", scotdiver, https://sketchfab.com/3d-models/none-9e5d8d32a838428e9e9cf35f25fa0ba4, CC BY 4.0
+Vongola: "Clam", RISD Nature Lab, https://sketchfab.com/3d-models/none-4609274f15004b9e8fa877439d68af59, CC BY 4.0
+Gambero: "Alaskan Pink Shrimp, P. eous", ffish.asia / floraZia.com, https://sketchfab.com/3d-models/none-371bf54b6d2c40229ec45bca7feb3db6, CC0
+Tagliere: "Wooden Cutting Board", Poly Haven, https://polyhaven.com/a/wooden_cutting_board, CC0
+Ciotola: "Wooden Bowl 01", Poly Haven, https://polyhaven.com/a/wooden_bowl_01, CC0
+Marmo: "Marble 023", ambientCG, https://ambientcg.com/view?id=Marble023, CC0

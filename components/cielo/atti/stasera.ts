@@ -3,6 +3,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { LUCE, type Atto, type Qualita } from "../atto";
 import { makeVapore } from "../banco";
 import { cibo } from "../cibo";
+import { makeFotoViva } from "../fotoviva";
 import { lerp, passo } from "../kit";
 import { melanzaneDi } from "../pizze";
 import { scritta } from "../scritta";
@@ -43,9 +44,6 @@ function makeCartone(nome: THREE.Mesh) {
   return { group: g, coperchio };
 }
 
-/** La fotografia vera del pizzaiolo, in rilievo dentro una cornice. C'è solo se NEXT_PUBLIC_FOTO_PIZZAIOLO=1: prima serve il suo consenso */
-const STAMPA = process.env.NEXT_PUBLIC_FOTO_PIZZAIOLO === "1";
-
 /** 8 · Stasera: il cartone aperto sul bancone, la pizza che fuma */
 export async function stasera(q: Qualita): Promise<Atto> {
   const group = new THREE.Group(), madre = await melanzaneDi(q.renderer, q);
@@ -55,14 +53,14 @@ export async function stasera(q: Qualita): Promise<Atto> {
   scatola.group.add(pizza); group.add(scatola.group);
   // altri cartoni pronti, chiusi e impilati: più indietro dell'arco che fa il coperchio quando si chiude
   for (const [x, z, r, y] of [[2.2, -2.75, -0.32, 0], [2.13, -2.82, -0.18, H + S], [2.25, -2.78, -0.42, (H + S) * 2]] as const) { const c = scatola.group.clone(true); c.remove(c.children[2]); c.children[1].rotation.x = 0; c.position.set(x, y, z); c.rotation.y = r; group.add(c); }
-  if (STAMPA) { const s = await (await import("../fotoviva")).makeFotoViva(); s.position.set(1.92, 0, -0.1); s.rotation.y = -0.34; group.add(s); }
+  const foto = await makeFotoViva(); foto.position.set(1.92, 0, -0.1); foto.rotation.y = -0.34; group.add(foto); // la fotografia vera del pizzaiolo, in rilievo dentro una cornice
   await q.pausa();
   const vap = makeVapore(2.3, 2.2); vap.mesh.position.set(0, 0.16, 0.15); group.add(vap.mesh);
   return {
     group, inf: madre.inf, apertura: 0.03,
     luce: { ...LUCE, chiave: [0xffdfae, 6.2, 58, 34], contro: [0xfff0dc, 1.2, -26, 40], ombra: 3.4 },
     banco: { lume: (k) => [0.45, lerp(-80, -30, k), 1.35, 1], farina: 0.12, pezzo: [0, 0, 0.35, 1.2, 0.27] },
-    vista: (k, stretto) => ({ az: lerp(-26, -8, k), el: lerp(17, 30, k), t: [STAMPA ? 0.62 : 0, stretto ? 0.92 : lerp(1.1, 1.02, k), -0.1], w: STAMPA ? 3.9 : stretto ? 3.1 : 3.5, h: stretto ? lerp(3.5, 3.3, k) : lerp(4.1, 3.95, k) }),
+    vista: (k, stretto) => ({ az: lerp(-26, -8, k), el: lerp(17, 30, k), t: [0.62, stretto ? 0.92 : lerp(1.1, 1.02, k), -0.1], w: 3.9, h: stretto ? lerp(3.5, 3.3, k) : lerp(4.1, 3.95, k) }),
     update({ time, p, fermo }) {
       const chiuso = passo(0, 0.85, p); scatola.coperchio.rotation.x = -lerp(1.92, 0, chiuso); // si tiene premuto: il cartone si chiude ed è pronta da portare via
       vap.u.uT.value = fermo ? 3 : time; vap.u.uA.value = 0.55 * (1 - chiuso);

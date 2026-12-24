@@ -3,12 +3,15 @@ import dati from "./menu.json";
 /** Dati del locale, da fonti pubbliche: vedi DA-CONFERMARE.md */
 export const LOCALE = {
   nome: "Pizzeria L’Eclisse",
+  ragione: "Pizzeria L’Eclisse di Porceddu Katrin", piva: "03532210923",
   via: "Via Vivaldi 14", cap: "09016", citta: "Iglesias", prov: "SU",
   fisso: "0781 877259", fissoTel: "+390781877259",
   cell: "346 878 6048", cellTel: "+393468786048", wa: "393468786048",
-  facebook: "https://www.facebook.com/pizzerialeclisse",
+  facebook: "https://www.facebook.com/pizzerialeclisse", instagram: "https://www.instagram.com/pizzerialeclisse/",
   mappa: "https://www.google.com/maps/dir/?api=1&destination=Pizzeria+L%27Eclisse%2C+Via+Vivaldi+14%2C+09016+Iglesias+SU",
 } as const;
+/** Gli ordini arrivano anche su WhatsApp? Con false il sito prepara l’elenco e fa solo telefonare */
+export const ORDINI_WHATSAPP: boolean = true;
 export const SITO = process.env.NEXT_PUBLIC_SITE_URL || "https://pizzerialeclisse.example";
 
 export type Misura = "grande" | "ridotta" | "pezzo";

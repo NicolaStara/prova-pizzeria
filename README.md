@@ -27,10 +27,12 @@ NEXT_PUBLIC_SITE_URL=https://indirizzo-del-sito.it bun run build
 | Indirizzo, telefoni, link | `lib/pizzeria.ts` |
 | Pizze, prezzi, aggiunte | `lib/menu.json` |
 | Orari e giorno di chiusura | `lib/orari.ts`, i testi in `app/page.tsx` e `components/sito/Stato.tsx` |
+| Ferie e aperture straordinarie | `ECCEZIONI` in `lib/orari.ts` |
+| Ordini su WhatsApp sì o no | `ORDINI_WHATSAPP` in `lib/pizzeria.ts` |
 | Testi delle scene | `app/page.tsx` |
 | Colori e pulsanti | `app/globals.css` |
 | Impaginazione | `app/home.css` |
-| Licenze dei modelli | `app/crediti/page.tsx` |
+| Licenze dei modelli (CC BY chiede di citare gli autori) | `public/licenze.txt`, collegato dalla pagina privacy |
 
 ## Come funziona la scena
 

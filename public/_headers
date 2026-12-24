@@ -23,3 +23,6 @@ https://:progetto.pages.dev/*
   X-Robots-Tag: noindex
 https://:versione.:progetto.pages.dev/*
   X-Robots-Tag: noindex
+
+/licenze.txt
+  Content-Type: text/plain; charset=utf-8

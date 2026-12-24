@@ -1,7 +1,7 @@
 "use client";
 import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { bus } from "@/components/cielo/bus";
-import { AGGIUNTE, MENU, MISURE, NOTE, SPECIALI, VOCI, euro, slug, type Misura, type Pizza } from "@/lib/pizzeria";
+import { AGGIUNTE, MENU, MISURE, NOTE, ORDINI_WHATSAPP, SPECIALI, VOCI, euro, slug, type Misura, type Pizza } from "@/lib/pizzeria";
 import { Chiudi, Fase, Lente } from "./Icone";
 import { cambia, useOrdine } from "./ordine";
 
@@ -38,7 +38,7 @@ export default function Menu() {
     <section id="menu" className="menu" aria-labelledby="titolo-menu">
       <div className="menu-testa">
         <h2 id="titolo-menu" className="corsivo">Il menu</h2>
-        <p>{VOCI} pizze. Tocca un prezzo per metterla nell’ordine, poi lo mandi su WhatsApp o chiami.</p>
+        <p>{VOCI} pizze. Tocca un prezzo per metterla nell’ordine, {ORDINI_WHATSAPP ? "poi lo mandi su WhatsApp o chiami." : "poi chiami e leggi l’elenco."}</p>
         <ul className="misure" aria-label="Misure">{MISURE.map((m) => <li key={m.id}><Fase m={m.id} size={20} />{m.nome}</li>)}</ul>
       </div>
       <div className="filtri" ref={cima}>
@@ -48,7 +48,7 @@ export default function Menu() {
       <p className="sr" role="status">{cerca ? `${n} pizze trovate` : ""}</p>
       {trovate.map((c) => <div key={c.id} className="gruppo"><h3>{c.categoria}</h3><ul>{c.pizze.map((p) => <Voce key={p.nome} p={p} metro={c.id === "pizze-al-metro"} />)}</ul></div>)}
       {!n && <p className="vuoto">Nessuna pizza con “{dq.trim()}”. Prova con un solo ingrediente.</p>}
-      <details className="aggiunte"><summary>Aggiunte, pizza gigante e surgelati</summary><ul>{AGGIUNTE.map((a) => <li key={a}>{a}</li>)}<li>Pizza gigante: il doppio del prezzo della grande</li>{NOTE.map((a) => <li key={a}>{a}</li>)}<li>Allergie o intolleranze: dillo alla pizzeria quando ordini.</li></ul></details>
+      <details className="aggiunte"><summary>Aggiunte, pizza gigante, surgelati e panettoni</summary><ul>{AGGIUNTE.map((a) => <li key={a}>{a}</li>)}<li>Pizza gigante: il doppio del prezzo della grande</li>{NOTE.map((a) => <li key={a}>{a}</li>)}<li>A Natale ci sono i panettoni: crema al cioccolato, crema al pistacchio, arancia candita e gocce di cioccolato. Si prenotano.</li><li>Allergie o intolleranze: dillo alla pizzeria quando ordini.</li></ul></details>
     </section>
   );
 }

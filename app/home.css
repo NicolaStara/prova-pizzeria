@@ -131,7 +131,7 @@ main { position: relative; z-index: 1; overflow-x: clip; }
 /* ── stasera ── */
 .a8 .campo { inset: 11% 0 3% 44%; }  .a8 .testo { width: min(29rem, 33vw); } .a8 .testo h2.nome { font-size: clamp(3.4rem, 6.4vw, 6.9rem); }
 .numeri { display: grid; gap: .3rem; } .numeri a { display: inline-flex; align-items: center; gap: .8rem; font-size: clamp(1.7rem, 2.9vw, 2.7rem); font-weight: 480; letter-spacing: -.03em; line-height: 1.25; text-decoration: none; color: var(--giallo); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.piede { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 2rem; padding: 1.4rem var(--bordo) calc(1.4rem + env(safe-area-inset-bottom, 0px)); background: #0b0e1e; font-size: .95rem; } .piede nav { display: flex; gap: 1.5rem; } .piede a { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; }
+.piede { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 2rem; padding: 1.4rem var(--bordo) calc(1.4rem + env(safe-area-inset-bottom, 0px)); background: #0b0e1e; font-size: .95rem; } .piede nav { flex-wrap: wrap; display: flex; gap: 1.5rem; } .piede a { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; }
 .con-ordine .piede { padding-bottom: 6.5rem; }
 
 /* ── ordine ── */

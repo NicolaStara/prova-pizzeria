@@ -38,8 +38,6 @@ button, .tag, .btn { user-select: none; -webkit-user-select: none; }
 .foglio-testo > * { max-width: 44rem; } .foglio-testo h1 { font: 400 clamp(3rem, 9vw, 5.5rem)/1 var(--mano); color: var(--giallo); margin-bottom: 1.5rem; }
 .foglio-testo h2 { font-size: 1.25rem; margin: 2rem 0 .4rem; } .foglio-testo p + p { margin-top: .8rem; } .foglio-testo .btn { margin-top: 2.2rem; }
 
-.crediti { margin-top: 1.8rem; } .crediti li { display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; gap: .2rem 1.2rem; padding: .7rem 0; border-top: 1px solid rgb(185 191 220 / .2); } .crediti b { font-weight: 560; }
-@media (max-width: 600px) { .crediti li { grid-template-columns: minmax(0, 1fr) auto; } .crediti span { grid-column: 1 / -1; grid-row: 2; } }
 
 /* pagina non trovata: l'eclisse al suo punto più buio */
 .buio { min-height: 100svh; padding: 6rem var(--bordo); display: grid; align-content: center; justify-items: start; gap: 1.2rem; background: linear-gradient(90deg, rgb(var(--velo) / .8), transparent 65%), url("/foto/buio.webp") 80% 50% / cover, var(--notte); }

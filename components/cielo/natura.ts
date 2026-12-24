@@ -4,7 +4,7 @@ import { scansione } from "./scansioni";
 
 /* ── Natura morta ──
    Ingredienti veri, scansionati, posati sulla pietra attorno alle pizze e lungo la strada tra una scena e l'altra.
-   Provenienza e licenze: /crediti */
+   Provenienza e licenze: public/licenze.txt */
 
 type Cosa = "aglio" | "spicchio" | "cipolla" | "cozza" | "datterino" | "fungo" | "gambero" | "limone" | "patata" | "peperoncino" | "valva" | "vongola" | "carciofo" | "ciotola" | "tagliere";
 /** lunghezza vera del lato più lungo; 1 = 16 cm */
