@@ -10,7 +10,7 @@ export async function makeIntarsio(lungo: number, piccolo: boolean) {
   const X = (i: number) => W / 2 + ((i / 100 - 0.5) * W) / MARGINE;
   c.fillRect(X(0) - 3 * z, 12 * z, X(100) - X(0) + 6 * z, 5 * z);
   for (let i = 0; i <= 100; i++) { const dieci = i % 10 === 0, l = (dieci ? 7 : 4) * z; c.fillRect(X(i) - l / 2, 12 * z, l, (dieci ? 84 : i % 5 ? 32 : 56) * z); if (dieci && i && i < 90) { c.font = sans; c.fillText(String(i), X(i), 112 * z); } }
-  c.font = mano; c.textAlign = "right"; c.fillText("1 metro", X(100) + 40 * z, 84 * z);
+  c.font = mano; c.textAlign = "right"; c.fillText("1 metro", X(100) - 14 * z, 84 * z); // oltre l'ultima tacca resterebbe spento
   const t = new THREE.CanvasTexture(tela); t.anisotropy = 8;
   const u = { uFin: { value: 0 }, uPunta: { value: 0 } };
   const m = new THREE.MeshStandardMaterial({ color: 0xd9a032, metalness: 0.2, roughness: 0.4, alphaMap: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });

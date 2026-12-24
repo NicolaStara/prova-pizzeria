@@ -20,7 +20,7 @@ export async function totalita(q: Qualita): Promise<Atto> {
     vista: vistaEroe,
     update({ time, p, k, mx, my, fermo }) {
       gira.rotation.set(fermo ? 0 : Math.sin(time * 0.5) * 0.025 + my * 0.12, fermo ? 0.4 : 0.4 + time * 0.05 + k * 0.7, fermo ? 0 : Math.cos(time * 0.42) * 0.025 - mx * 0.12);
-      const via = passo(0.18, 1, k); pz.apri(0.017 + via * 0.20);
+      const via = passo(0.18, 1, k); pz.apri(0.007 + via * 0.21);
       pz.fette.forEach(({ g }, i) => { g.position.y = via * (0.05 + 0.09 * Math.sin(i * 2.3)) + (fermo ? 0 : Math.sin(time * 0.9 + i * 1.3) * 0.016 * via); });
       pol.u.uT.value = time; pol.u.uA.value = 0.45 + passo(0, 1, p) * 0.5;
     },

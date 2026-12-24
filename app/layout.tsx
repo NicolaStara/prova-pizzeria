@@ -17,5 +17,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#12162b", colorScheme: "dark", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <html lang="it" className={`${testo.variable} ${corsivo.variable}`}><body>{children}</body></html>;
+  // si parte dalla versione con le fotografie: se c'è JavaScript la si toglie prima ancora di disegnare
+  return (
+    <html lang="it" className={`${testo.variable} ${corsivo.variable} no-webgl`} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: 'document.documentElement.classList.remove("no-webgl")' }} /></head>
+      <body>{children}</body>
+    </html>
+  );
 }

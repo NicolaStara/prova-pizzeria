@@ -46,16 +46,20 @@ export default function Cielo() {
         if (!t) return;
         const { top, h } = alti[i], s = (y - top) / h, prima = i && i < fine ? alti[i - 1].h : vh;
         const v = i >= fine - 1 ? passo(-0.16, -0.02, (y - top) / (i === fine ? vh * 3 : prima)) : (i ? passo(-0.15, -0.02, (y - top) / prima) : 1) * (1 - passo(0.55, 0.70, s));
-        t.style.opacity = v.toFixed(3); t.style.visibility = v < 0.01 ? "hidden" : ""; t.classList.toggle("on", v > 0.35);
+        t.style.opacity = v.toFixed(3); t.classList.toggle("on", v > 0.35); // invisibile ma sempre raggiungibile da tastiera e lettori di schermo
       });
+      canvas.style.setProperty("--oltre", `${Math.min(0, alti[fine].top + alti[fine].h - y - vh).toFixed(0)}px`);
       html.style.setProperty("--letto", clamp(y / Math.max(1, html.scrollHeight - vh)).toFixed(4));
       const tono = y + vh * 0.12 > mt && y + 30 < mt + mh ? "menu" : ""; if (tono !== vecchio) { vecchio = tono; html.dataset.menu = tono; }
     };
 
-    const piatta = () => { html.classList.add("no-webgl"); testi.forEach((t) => { if (t) { t.style.opacity = ""; t.style.visibility = ""; t.classList.add("on"); } }); };
+    const piatta = () => { html.classList.add("no-webgl"); testi.forEach((t) => { if (t) { t.style.opacity = ""; t.classList.add("on"); } }); };
     html.classList.add("js");
     const ro = new ResizeObserver(() => misura()); ro.observe(document.body);
     addEventListener("scroll", segui, { passive: true });
+    // chi arriva col tasto Tab su una scena ancora spenta ci viene portato
+    const fuoco = (e: FocusEvent) => { const t = e.target as Element, i = testi.findIndex((x) => x?.contains(t)); if (mondo && i >= 0 && !testi[i]!.classList.contains("on") && t.matches(":focus-visible")) { const y = i ? alti[i].top + alti[i].h * (i < atti.length - 1 ? 0.2 : 0) : 0; bus.scorri(y, true); } };
+    document.addEventListener("focusin", fuoco);
     misura();
     void (async () => {
       try {
@@ -91,7 +95,7 @@ export default function Cielo() {
     for (const t of ["pointerup", "pointercancel", "blur"]) addEventListener(t, su);
     return () => {
       morto = true; cancelAnimationFrame(raf); clearTimeout(timer); lenis?.destroy(); mondo?.dispose(); ro.disconnect(); premi(false);
-      removeEventListener("scroll", segui); removeEventListener("pointerdown", giu); removeEventListener("pointermove", muovi);
+      removeEventListener("scroll", segui); document.removeEventListener("focusin", fuoco); removeEventListener("pointerdown", giu); removeEventListener("pointermove", muovi);
       for (const t of ["pointerup", "pointercancel", "blur"]) removeEventListener(t, su);
       html.classList.remove("js", "acceso", "aperto", "no-webgl", "fermo"); delete html.dataset.atto; delete html.dataset.menu;
     };

@@ -74,7 +74,7 @@ export function makeMondoBlu(renderer: THREE.WebGLRenderer, piccolo: boolean) {
         float lontano = length(vW - cameraPosition), da = sagoma(pz, q), acqua = uMare.y > 0. ? smoothstep(uMare.y, uMare.y - 1.1, abs(q.x - uMare.x + (vn(q * vec2(.3, .9)) - .5) * 1.6)) : 0.;
         /* il faretto: tondo, col bordo sfumato */ vec2 ql = q - lume.xy; ql.x -= clamp(ql.x, -pz.z, pz.z); float dl = length(ql) / lume.z, faro = smoothstep(1.35, .45, dl) * lume.w;
         /* marmo blu notte, venato d'oro */
-        vec4 pt = texture2D(tPietra, q / 12. + .5); float nube = pt.r, lm = texture2D(tMarmo, mat2(.92, .39, -.39, .92) * q / 7.3).r, vena = smoothstep(.37, .66, lm) * smoothstep(.30, .62, nube) * (1. - acqua), grana = (lm - .33) * (1. - acqua);
+        vec4 pt = texture2D(tPietra, q / 12. + .5); float nube = pt.r, lm = texture2D(tMarmo, mat2(.92, .39, -.39, .92) * q / 7.3).r, vena = smoothstep(.42, .74, lm) * smoothstep(.36, .68, nube) * (1. - acqua), grana = (lm - .33) * (1. - acqua);
         vec3 pietra = vec3(.0052, .0068, .0135) * (.55 + nube * .9 + grana * 2.2);
         /* farina: polvere fitta, manciate e ditate */
         float fa = 0.; if (altro.y > .001 && da < 1.5){ float soffio = pt.b, fine = vn(q * 160.) * .5 + vn(q * 340.) * .5;
@@ -95,7 +95,7 @@ export function makeMondoBlu(renderer: THREE.WebGLRenderer, piccolo: boolean) {
           float t = altro.x / max(R.y, .05), cop = 0.; for (int i = 1; i <= 4; i++){ float f = float(i) * .25; cop = max(cop, smoothstep(.05, -.07, sagoma(pz, q + R.xz * t * f) + f * f * altro.x * .5) * (1. - f * .45)); }
           rif = mix(rif, vec3(.016, .014, .015), cop * smoothstep(-.02, .06, da));
           float forza = (.52 + .48 * fr) * mix(.80 + .42 * nube, 1., max(fr, acqua)) * (1. - fa * .92) * mix(.5, 1., smoothstep(-.02, .22, da));
-          totalEmissiveRadiance += vec3(.0012, .0017, .0040) * (1. - fa) * tocco + rif * forza + vec3(1., .58, .17) * vena * (.020 + .36 * faro + .08 * fr) * (1. - fa) * tocco; /* l'oro prende la luce del faretto */
+          totalEmissiveRadiance += vec3(.0012, .0017, .0040) * (1. - fa) * tocco + rif * forza + vec3(1., .52, .12) * vena * (.018 + .46 * faro * faro + .08 * fr) * (1. - fa) * tocco; /* l'oro prende la luce del faretto */
           if (acqua > .001){ /* mare di notte: la luce si raccoglie in fili sul fondo e luccica sulle creste */
             float o = onde(q), fili = pow(1. - abs(o * 2. - 1.), 14.) * .8 + pow(1. - abs(onde(q * 1.7 + 5.) * 2. - 1.), 18.) * .5; totalEmissiveRadiance += (vec3(.020, .052, .120) * fili * (.25 + faro) + vec3(.0020, .0060, .0170) * o * (.4 + faro)) * acqua * tocco;
             vec2 lu = celle(q * 22. + pend * 60.); totalEmissiveRadiance += vec3(1., .90, .70) * smoothstep(.13, .02, lu.x) * step(.72, lu.y) * smoothstep(.52, .74, o) * (.5 + .5 * sin(uTempo * 1.7 + lu.y * 90.)) * (.10 + .55 * faro) * acqua * tocco; }

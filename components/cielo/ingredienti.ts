@@ -64,12 +64,12 @@ export const mColata = (vicino: number, fitta = 11, soglia = 0.36) => cibo({ rou
 export function melanzana() {
   const mPolpa = cibo({ roughness: 0.4, luce: 0.06, glsl: `
     float n = fbm(o.xz * 13. + s * 7.), f = fbm(o.xz * 48.), v = smoothstep(.52, .72, fbm(o.xz * vec2(24., 34.) + 3.));
-    col = mix(C(206., 172., 104.), C(158., 112., 58.), n); col = mix(col, C(108., 70., 34.), v * .55); col = mix(col, C(240., 212., 142.), smoothstep(.5, .75, f) * .5);
+    col = mix(C(206., 172., 104.), C(158., 112., 58.), n); col = mix(col, C(108., 70., 34.), v * .55); col = mix(col, C(240., 212., 142.), smoothstep(.5, .75, f) * .5); float e = 1. - t.y; col = mix(col, C(118., 66., 28.), smoothstep(.80, .99, e + (n - .5) * .16) * .75);
     h = n * .004 + f * .0016; ru = mix(.20, .5, f);` });
   const mBuccia = cibo({ roughness: 0.25, luce: 0.015, glsl: `
     float n = fbm(o.xz * 22. + o.y * 40.), g = fbm(vec2(t.x * 46., t.y * 2.));
-    col = mix(C(20., 9., 20.), C(54., 22., 44.), n * n * 1.4); col = mix(col, C(120., 76., 48.), smoothstep(.80, 1., t.y) * .7 * n);
-    h = g * .0035; ru = mix(.12, .34, n);` });
+    col = mix(C(34., 13., 28.), C(96., 40., 56.), n * n * 1.5); col = mix(col, C(150., 92., 52.), smoothstep(.62, 1., t.y) * (.35 + .6 * n));
+    h = g * .0016 + n * .0016; ru = mix(.26, .50, n);` });
   const mDadi = cibo({ roughness: 0.2, luce: 0.16, glsl: `
     float n = vn3(o * 2.2 + s * 40.), f = vn3(o * 7. + s * 11.);
     vec3 a = mix(C(176., 30., 8.), C(224., 70., 20.), n); vec3 b = mix(C(228., 104., 48.), C(238., 142., 84.), n);
@@ -92,7 +92,7 @@ export function melanzana() {
     const base = (a: number, q: number) => 0.020 + onda(a) * q * q;
     const polpa = new THREE.Mesh(trama(64, 14, (u, v) => { const a = -u * TAU, q = 1 - v, r = orlo(a) * q; return [Math.cos(a) * r, base(a, q) + quota(Math.cos(a) * r, Math.sin(a) * r), Math.sin(a) * r]; }, true), mPolpa);
     const buccia = new THREE.Mesh(trama(120, 9, (u, v) => { // la buccia si arriccia: qui è alta e larga, là quasi sparisce sotto il formaggio
-      const a = -u * TAU, r = orlo(a), f = 0.5 + 1.1 * on(Math.cos(a) * 2.4, Math.sin(a) * 2.4, 9), k = v * Math.PI * 1.3, x = r + 0.002 + Math.cos(k) * Math.max(0.004, 0.007 + 0.013 * f);
+      const a = -u * TAU, r = orlo(a), f = 0.5 + 1.1 * on(Math.cos(a) * 2.4, Math.sin(a) * 2.4, 9), k = v * Math.PI * 1.3, x = r + 0.002 + Math.cos(k) * Math.max(0.003, 0.004 + 0.007 * f);
       return [Math.cos(a) * x, Math.max(-0.006, base(a, 1) - 0.018 + v * Math.max(0.006, 0.012 + 0.026 * f) + Math.sin(k) * 0.006) + quota(Math.cos(a) * r, Math.sin(a) * r), Math.sin(a) * x];
     }, true), mBuccia);
     for (const m of [polpa, buccia]) { m.castShadow = m.receiveShadow = true; m.layers.enable(1); g.add(m); }
@@ -120,8 +120,8 @@ let filante: THREE.Material | null = null;
 export const mFili = () => (filante ??= cibo({ roughness: 0.2, luce: 0.10, glsl: `
     float n = vn3(o * 50.); col = mix(C(253., 238., 200.), C(246., 206., 138.), n); h = n * .003; ru = mix(.14, .3, n);` }));
 /** Mollica: alveoli fitti, più larghi nel cornicione. crema: colore del ripieno del bordo, se c'è */
-export function matMollica(crema?: string) {
-  return cibo({ roughness: 0.85, luce: 0.10, fine: true, glsl: `
+export function matMollica(crema?: string, valori?: Record<string, { value: number }>) {
+  return cibo({ roughness: 0.85, luce: 0.10, fine: true, valori, glsl: `
     vec2 q = vec2(length(o.xz), o.y); q += (vec2(vn(q * 30.), vn(q * 30. + 7.)) - .5) * .02; float c = t.x, n = vn(q * 60.);
     float grandi = bolle(q * vec2(15., 24.) + 2., .6, 1.3), piccoli = bolle(q * vec2(38., 60.), .55, 1.4), buco = smoothstep(.12, .9, grandi * smoothstep(-.1, .3, c) + piccoli * .75);
     buco *= mix(.30, 1., smoothstep(-.35, .15, c)); /* al centro la pasta è bassa e compatta */

@@ -1,0 +1,25 @@
+# Intestazioni di sicurezza e cache, lette dall'hosting (Cloudflare Pages). Il file non viene pubblicato.
+# La CSP ammette solo ciò che il sito usa davvero: file propri. Niente servizi esterni.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Hanno l'impronta nel nome: non cambiano mai
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Ingredienti e fotografie non hanno l'impronta nel nome: un giorno di cache, poi si aggiornano in sottofondo
+/ingredienti/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+/foto/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+
+# Gli indirizzi provvisori non devono finire su Google
+https://:progetto.pages.dev/*
+  X-Robots-Tag: noindex
+https://:versione.:progetto.pages.dev/*
+  X-Robots-Tag: noindex

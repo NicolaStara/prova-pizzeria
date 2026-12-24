@@ -22,7 +22,7 @@ function pezzoBufala(): [THREE.BufferGeometry, THREE.Material] {
 const ORBITE = [1.42, 1.72, 2.12, 2.55], ZF = -4.4; // sugo, bufala, ciliegino, basilico; dove sta il forno
 /** 2 · In orbita la Bufalina si compone, poi entra nel forno: la bocca accesa è il sole */
 export async function forno(q: Qualita): Promise<Atto> {
-  const { piccolo } = q, group = new THREE.Group(), inf = inforna(q.renderer, BUFALINA, piccolo ? 1024 : 2048, true);
+  const { piccolo } = q, group = new THREE.Group(), inf = await inforna(q.renderer, BUFALINA, piccolo ? 1024 : 2048, true);
   await q.pausa();
   const pz = makePizza(inf, { raggi: Math.round(q.raggi * 0.85), giri: Math.round(q.giri * 0.8) }), disco = new THREE.Group();
   await q.pausa();

@@ -6,7 +6,7 @@ import { colonna, inforna, type Infornata } from "./forno";
 import { filature, matMollica, melanzana, rumore, sasso, semina } from "./ingredienti";
 import { DEG, TAU, caso, lerp, passo, type V3 } from "./kit";
 import * as mare from "./mare";
-import { BASE, makePizza, ombreggia, taglio, type Contatto } from "./pizza";
+import { BASE, makePizza, ombreggia, taglio, type Calore, type Contatto } from "./pizza";
 import * as terra from "./terra";
 
 /** pausa: lascia passare un fotogramma fra un pezzo di lavoro e l'altro, così la pagina non si ferma mentre si cucina */
@@ -16,8 +16,8 @@ export type Qualita = { mappa: number; raggi: number; giri: number; pausa: () =>
    Angoli dei sei tagli e centri delle melanzane sono misurati sulla fotografia (raggio della pizza = 1). */
 const TAGLI = [-90, -33, 22, 92, 166, 221, 270], FETTE: [number, number, number][] = [[0.337, -0.607, 0.235], [0.545, -0.079, 0.255], [0.33, 0.49, 0.275], [-0.392, 0.4, 0.285], [-0.573, -0.225, 0.24], [-0.235, -0.607, 0.25]];
 export async function makeMelanzane(renderer: THREE.WebGLRenderer, q: Qualita) {
-  const inf = inforna(renderer, { seme: 11, bordo: [0.115, 0.05], velo: 0.86, sugo: 0.45, ciuffi: [0, 0], brace: 1, giallo: 1 }, q.mappa);
-  const group = new THREE.Group(), fa = melanzana(), mollica = matMollica(), fette: { g: THREE.Group; dir: THREE.Vector2 }[] = [], tagli: THREE.Mesh[] = [];
+  const inf = await inforna(renderer, { seme: 11, bordo: [0.115, 0.05], velo: 0.86, sugo: 0.45, ciuffi: [0, 0], brace: 1, giallo: 1 }, q.mappa);
+  const group = new THREE.Group(), fa = melanzana(), uApre = { value: 0 }, mollica = matMollica("col *= mix(mix(.10, .62, t.y * t.y), 1., uApre);", { uApre }), /* a fette vicine nel taglio non entra luce */ fette: { g: THREE.Group; dir: THREE.Vector2 }[] = [], tagli: THREE.Mesh[] = [];
   let mat: THREE.Material | null = null, fondo: THREE.Material | null = null, dove: Contatto | null = null;
   await q.pausa();
   for (const [i, [x, z, R]] of FETTE.entries()) {
@@ -35,7 +35,7 @@ export async function makeMelanzane(renderer: THREE.WebGLRenderer, q: Qualita) {
   return {
     group, fette, inf,
     /** Allarga i tagli: 0 pizza intera, 1 fette ben staccate */
-    apri(k: number) { for (const t of tagli) t.visible = k > 0.03; // chiusa: del taglio si vede solo la riga scura
+    apri(k: number) { uApre.value = passo(0.02, 0.12, k); for (const t of tagli) t.visible = k > 0.03; // chiusa: del taglio si vede solo la riga scura
       for (const { g, dir } of fette) { g.position.x = dir.x * k; g.position.z = dir.y * k; } },
   };
 }
@@ -46,23 +46,23 @@ export function melanzaneDi(renderer: THREE.WebGLRenderer, q: Qualita) { let p =
 
 /** Pelle e fondo di più pezzi della stessa infornata: un materiale solo */
 async function pezzi(inf: Infornata, q: Qualita, tagli: [number, number][], mollica: THREE.Material) {
-  let mat: THREE.MeshStandardMaterial | null = null, fondo: THREE.MeshStandardMaterial | null = null, dove: Contatto | null = null;
+  let mat: THREE.MeshStandardMaterial | null = null, fondo: THREE.MeshStandardMaterial | null = null, dove: Contatto | null = null, calore: Calore | null = null;
   const fatti: THREE.Group[] = [];
   for (const [da, a] of tagli) {
     await q.pausa();
     const g = new THREE.Group(), p = makePizza(inf, { da, a, raggi: q.raggi, giri: q.giri });
-    if (mat && fondo) { p.mat.dispose(); p.fondo.material.dispose(); p.su.material = mat; p.fondo.material = fondo; } else { mat = p.mat; fondo = p.fondo.material; dove = p.contatto; }
+    if (mat && fondo) { p.mat.dispose(); p.fondo.material.dispose(); p.su.material = mat; p.fondo.material = fondo; } else { mat = p.mat; fondo = p.fondo.material; dove = p.contatto; calore = p.calore; }
     g.add(p.group);
     if (a - da < TAU - 1e-4) for (const [an, verso] of [[da, 1], [a, -1]] as const) { const t = new THREE.Mesh(taglio(inf, an, verso), mollica); t.castShadow = t.receiveShadow = true; g.add(t); }
     fatti.push(g);
   }
   await q.pausa();
-  return { fatti, dove: dove! };
+  return { fatti, dove: dove!, calore: calore! };
 }
 
 /* ── L'Eclisse: la fetta che si stacca filando, col bordo ripieno di crema di funghi ── */
 export async function makeEclisse(renderer: THREE.WebGLRenderer, q: Qualita) {
-  const inf = inforna(renderer, { seme: 19, bordo: [0.215, 0.125], velo: 0.66, sugo: 1, ciuffi: [9, 0.12], brace: 0.62, giallo: 0.3 }, q.mappa);
+  const inf = await inforna(renderer, { seme: 19, bordo: [0.215, 0.125], velo: 0.66, sugo: 1, ciuffi: [9, 0.12], brace: 0.62, giallo: 0.3 }, q.mappa);
   const crema = `
     vec2 e = vec2((c - .47) / .33, (t.y - .50) / .30); float m2 = vn(q * 95.), dentro = smoothstep(1.06, .90, length(e) + (vn(q * 28. + 5.) - .5) * .30);
     vec3 cr = mix(C(222., 196., 152.), C(196., 160., 112.), vn(q * 40. + 3.)); cr = mix(cr, C(92., 60., 38.), smoothstep(.66, .80, vn(q * 74.)) * .8); cr = mix(cr, C(240., 224., 190.), smoothstep(.7, .9, m2) * .5);
@@ -108,7 +108,7 @@ function adagia(g: THREE.BufferGeometry, quanto: number) {
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, p.getY(i) - quanto * (x * x + z * z)); if (n) { N.fromBufferAttribute(n, i); N.set(N.x + 2 * quanto * x * N.y, N.y, N.z + 2 * quanto * z * N.y).normalize(); n.setXYZ(i, N.x, N.y, N.z); } }
 }
 export async function makeNuraghe(renderer: THREE.WebGLRenderer, q: Qualita) {
-  const inf = inforna(renderer, { seme: 29, bordo: [0.075, 0.026], velo: 0, sugo: 0, ciuffi: [0, 0], brace: 0.62, denti: 15, fondo: 0xf0cf92 }, Math.min(2048, q.mappa));
+  const inf = await inforna(renderer, { seme: 29, bordo: [0.075, 0.026], velo: 0, sugo: 0, ciuffi: [0, 0], brace: 0.62, denti: 15, fondo: 0xf0cf92 }, Math.min(2048, q.mappa));
   const group = new THREE.Group(), tutto = new THREE.Group(), dischi: THREE.Group[] = [], tavoli: ReturnType<typeof piatto>[] = [], GIU = 0.075; tutto.position.y = GIU; group.add(tutto);
   await q.pausa();
   const modello = makePizza(inf, { raggi: Math.round(q.raggi * 0.6), giri: Math.round(q.giri * 0.8) }); adagia(modello.su.geometry, GIU); adagia(modello.fondo.geometry, GIU); modello.fondo.material.side = THREE.DoubleSide;
@@ -153,7 +153,8 @@ export async function makeNuraghe(renderer: THREE.WebGLRenderer, q: Qualita) {
   const mScamorza = cibo({ roughness: 0.28, luce: 0.20, doppia: true, rete: true, valori: { uCola }, glsl: `
     float n = vn3(o * 13. + 3.), f = vn3(o * 44.); cA = step(t.y + (n - .5) * .10 * step(uCola, .999), uCola * 1.02); float m = vn3(o * 6. + 30.) * .5 + vn3(o * 15. + 9.) * .35 + f * .15; col = mix(C(255., 236., 184.), C(246., 204., 122.), smoothstep(.25, .85, n)); col = mix(col, C(226., 150., 62.), smoothstep(.50, .70, m) * .85); col = mix(col, C(146., 76., 28.), smoothstep(.65, .82, m) * .8);
     h = f * .0026 + n * .006; ru = mix(.10, .30, f);` });
-  const colata = new THREE.Mesh(mergeGeometries([velo, ...rivoli]), mScamorza); colata.castShadow = colata.receiveShadow = true; cima.add(colata);
+  const colata = new THREE.Mesh(mergeGeometries([velo, ...rivoli]), mScamorza); colata.receiveShadow = true; cima.add(colata);
+  const sagoma = new THREE.Mesh(velo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false, depthWrite: false })); sagoma.position.y = -0.035; sagoma.castShadow = true; cima.add(sagoma); // l'ombra la fa una copia invisibile appena sotto: un foglio così sottile si macchierebbe della propria
   const pan = terra.salume({ lungo: 0.17, largo: 0.050, magro: [206, 104, 84], magro2: [166, 66, 52], onda: 2.2 });
   const strisce = Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * TAU + rnd() * 0.4, r = lerp(0.26, 0.66, rnd()), dr = 0.13, giu = tetto(Math.cos(a) * (r - dr), Math.sin(a) * (r - dr)) - tetto(Math.cos(a) * (r + dr), Math.sin(a) * (r + dr)), y = (tetto(Math.cos(a) * (r - dr), Math.sin(a) * (r - dr)) + tetto(Math.cos(a) * (r + dr), Math.sin(a) * (r + dr))) / 2; return { p: [Math.cos(a) * r, y + 0.045, Math.sin(a) * r] as V3, r: [0, -a, -Math.atan2(giu, dr * 2)] as V3, s: lerp(0.85, 1.15, rnd()) }; });
   pan.g.forEach((g, k) => { const l = strisce.filter((_, i) => i % pan.g.length === k), m = semina(g, pan.m, l); cima.add(m); });
@@ -170,7 +171,7 @@ export async function makeNuraghe(renderer: THREE.WebGLRenderer, q: Qualita) {
 
 /* ── Conchiglia: il pane si apre come una valva sul mare ── */
 export async function makeConchiglia(renderer: THREE.WebGLRenderer, q: Qualita) {
-  const inf = inforna(renderer, { seme: 37, bordo: [0.115, 0.075], velo: 0.34, sugo: 0.82, ciuffi: [5, 0.10], brace: 0.7, giallo: 0.5, conchiglia: true }, q.mappa);
+  const inf = await inforna(renderer, { seme: 37, bordo: [0.115, 0.075], velo: 0.34, sugo: 0.82, ciuffi: [5, 0.10], brace: 0.7, giallo: 0.5, conchiglia: true }, q.mappa);
   await q.pausa();
   const group = new THREE.Group(), sotto = makePizza(inf, { raggi: q.raggi, giri: q.giri }); await q.pausa(); group.add(sotto.group);
   const tavolo = piatto(inf, 71), orlo = (a: number) => { const c = colonna(inf.forma, a); return c[0] + c[1]; };
@@ -231,9 +232,9 @@ export async function makeConchiglia(renderer: THREE.WebGLRenderer, q: Qualita) 
 export const GUSTI = ["Margherita", "Terra", "Mare"] as const;
 export type Gusto = (typeof GUSTI)[number];
 export async function makeMetro(renderer: THREE.WebGLRenderer, q: Qualita) {
-  const AS = 2.1, inf = inforna(renderer, { seme: 53, bordo: [0.15, 0.085], velo: 0.66, sugo: 1, ciuffi: [0, 0], brace: 0.6, giallo: 0.5, asse: AS }, q.mappa * 0.75);
+  const AS = 2.1, inf = await inforna(renderer, { seme: 53, bordo: [0.15, 0.085], velo: 0.66, sugo: 1, ciuffi: [0, 0], brace: 0.6, giallo: 0.5, asse: AS }, q.mappa * 0.75);
   const T = TAU + 4 * AS, ang = (s: number) => (s / T) * TAU, davanti = ang(TAU / 4 + AS), dietro = ang((TAU * 3) / 4 + 3 * AS), group = new THREE.Group();
-  const giri = Math.round(q.giri * 1.5), { fatti: meta, dove } = await pezzi(inf, { ...q, giri }, [[dietro - TAU, davanti], [davanti, dietro]], matMollica()), gusti = new Map<string, THREE.Group>(), piatti = new Map<string, ReturnType<typeof piatto>>();
+  const giri = Math.round(q.giri * 1.5), { fatti: meta, dove, calore } = await pezzi(inf, { ...q, giri }, [[dietro - TAU, davanti], [davanti, dietro]], matMollica()), gusti = new Map<string, THREE.Group>(), piatti = new Map<string, ReturnType<typeof piatto>>();
   const foglie = [1, 2, 3].map(basilico), foglia = (k: number) => ({ g: [foglie[k].g], m: foglie[k].m });
   const roba = { funghi: terra.funghi(), guanciale: terra.guanciale(), peperoncini: terra.peperoncini(), cipolla: terra.cipolla(), olive: terra.olive(), salsiccia: terra.salsiccia(), cozze: await mare.cozze(), vongole: await mare.vongole(), calamari: mare.calamari(), gamberi: mare.gamberoni() };
   // quattro quarti, ognuno condito nei tre modi: si accende quello che serve
@@ -251,7 +252,7 @@ export async function makeMetro(renderer: THREE.WebGLRenderer, q: Qualita) {
   }
   const cotto = ombreggia(renderer, inf, group, dove);
   const o = {
-    group, inf, meta, AS,
+    group, inf, meta, AS, calore,
     /** mezzo metro: i due gusti si dividono la metà che resta */
     gusto(a: Gusto, b: Gusto, intero: boolean) { for (const [k, s] of gusti) { const [i, quarto] = k; s.visible = k.slice(2) === (i === "0" ? b : intero || quarto === "1" ? a : b); } o.condisci(() => 1); const x = meta[0].position.x; meta[0].position.x = 0; cotto(); meta[0].position.x = x; },
     /** la pioggia dei condimenti, punto per punto lungo la pizza: 0 in aria, 1 posati */

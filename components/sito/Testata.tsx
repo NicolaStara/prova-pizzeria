@@ -18,7 +18,7 @@ export default function Testata() {
     <header className={`testata${aperta ? " aperta" : ""}`}>
       <a href="#inizio" className="nome-breve" onClick={() => setAperta(false)}>L’eclisse</a>
       <nav id="voci" aria-label="Principale">{VOCI.map(([h, t]) => <a key={h} href={h} onClick={() => setAperta(false)}>{t}</a>)}</nav>
-      <a className="chiama" href={`tel:${LOCALE.fissoTel}`}><Telefono size={16} /><span>Chiama</span></a>
+      <a className="chiama" href={`tel:${LOCALE.fissoTel}`} aria-label={`Chiama lo ${LOCALE.fisso}`}><Telefono size={16} /><span>Chiama</span></a>
       <button type="button" className="apri" aria-expanded={aperta} aria-controls="voci" onClick={() => setAperta(!aperta)}>{aperta ? "Chiudi" : "Vai a"}</button>
     </header>
   );

@@ -40,3 +40,8 @@ button, .tag, .btn { user-select: none; -webkit-user-select: none; }
 
 .crediti { margin-top: 1.8rem; } .crediti li { display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; gap: .2rem 1.2rem; padding: .7rem 0; border-top: 1px solid rgb(185 191 220 / .2); } .crediti b { font-weight: 560; }
 @media (max-width: 600px) { .crediti li { grid-template-columns: minmax(0, 1fr) auto; } .crediti span { grid-column: 1 / -1; grid-row: 2; } }
+
+/* pagina non trovata: l'eclisse al suo punto più buio */
+.buio { min-height: 100svh; padding: 6rem var(--bordo); display: grid; align-content: center; justify-items: start; gap: 1.2rem; background: linear-gradient(90deg, rgb(var(--velo) / .8), transparent 65%), url("/foto/buio.webp") 80% 50% / cover, var(--notte); }
+.buio h1 { font: 400 clamp(3.6rem, 9vw, 8rem)/.95 var(--mano); color: var(--giallo); max-width: 9ch; } .buio div { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: .6rem; }
+@media (max-width: 820px) { .buio { align-content: end; background: linear-gradient(transparent 20%, var(--notte) 72%), url("/foto/buio.webp") 74% 0 / auto 78% no-repeat, var(--notte); } }

@@ -7,7 +7,7 @@ import Metro from "@/components/sito/Metro";
 import Premi from "@/components/sito/Premi";
 import Stato from "@/components/sito/Stato";
 import Testata from "@/components/sito/Testata";
-import { LOCALE, pizza } from "@/lib/pizzeria";
+import { LOCALE, SITO, pizza } from "@/lib/pizzeria";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import "./home.css";
@@ -15,13 +15,29 @@ import "./home.css";
 const ingredienti = (nome: string) => pizza(nome).ingredienti.split(", ");
 /** Un atto della scena: a chi legge il testo, alla pizza il riquadro libero */
 function Atto({ n, id, lato = "", children }: { n: number; id: string; lato?: string; children: ReactNode }) {
-  return <section id={id} data-atto={n} className={`atto a${n} ${lato}`}><div className="pagina"><div className="campo" /><div className="testo">{children}</div></div></section>;
+  return (
+    <section id={id} data-atto={n} className={`atto a${n} ${lato}`}>
+      <div className="pagina">
+        {/* la stessa scena in fotografia, per chi non ha il 3D: nascosta non si scarica */}
+        <picture className="foto"><source media="(max-width: 820px), (max-aspect-ratio: 4/5)" srcSet={`/foto/${n}-tel.webp`} /><img src={`/foto/${n}.webp`} alt="" loading="lazy" decoding="async" width={1600} height={1000} /></picture>
+        <div className="campo" /><div className="testo">{children}</div>
+      </div>
+    </section>
+  );
 }
+/** La scheda del locale per i motori di ricerca: solo dati pubblici */
+const SCHEDA = {
+  "@context": "https://schema.org", "@type": "Restaurant", "@id": `${SITO}/#locale`, name: LOCALE.nome, url: SITO, image: `${SITO}/opengraph-image.jpg`, servesCuisine: "Pizza", currenciesAccepted: "EUR",
+  telephone: LOCALE.fissoTel, hasMenu: `${SITO}/#menu`, sameAs: [LOCALE.facebook], hasMap: LOCALE.mappa,
+  address: { "@type": "PostalAddress", streetAddress: LOCALE.via, postalCode: LOCALE.cap, addressLocality: LOCALE.citta, addressRegion: LOCALE.prov, addressCountry: "IT" },
+  openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "17:00", closes: "22:00" },
+};
 
 export default function Home() {
   const ecl = pizza("L’Eclisse"), nur = pizza("Nuraghe, 5 strati sovrapposti"), con = pizza("Conchiglia"), buf = pizza("Bufalina");
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEDA) }} />
       <a className="salta" href="#menu">Vai al menu</a>
       <Cielo />
       <Testata />

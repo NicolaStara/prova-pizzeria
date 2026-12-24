@@ -100,7 +100,8 @@ export function ombreggia(renderer: THREE.WebGLRenderer, inf: Infornata, cosa: T
   return cuoci;
 }
 
-export type Calore = { uCotto: { value: number }; uSteso: { value: number }; uArde: { value: number }; uLuce: { value: number } };
+export type Calore = { uCotto: { value: number }; uSteso: { value: number }; uArde: { value: number }; uLuce: { value: number };
+  /** pioggia dei condimenti: fronte, quanto è caduta, mezza larghezza della pizza. L'ombra arriva col pezzo */ uPosa: { value: THREE.Vector3 } };
 const VERT = "attribute vec3 aT; attribute vec2 aD; varying vec3 vT, vB; varying vec2 vP, vD;";
 const CRUDA_V = "attribute vec3 aCrudo; uniform float uCotto;";
 /** Il materiale: legge le superfici sfornate e passa da crudo a cotto a macchie, non tutto insieme */
@@ -114,7 +115,7 @@ export function matPizza(inf: Infornata, c: Calore, tO: Contatto = { value: BIAN
       .replace("#include <begin_vertex>", cruda ? "vec3 transformed = mix(aCrudo, position, smoothstep(.0, 1., uCotto));" : "vec3 transformed = position;");
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", `#include <common>
-        varying vec3 vT, vB; varying vec2 vP, vD; uniform sampler2D tA, tC, tO; uniform float uArde, uLuce;
+        varying vec3 vT, vB; varying vec2 vP, vD; uniform sampler2D tA, tC, tO; uniform float uArde, uLuce; uniform vec3 uPosa;
         ${cruda ? "uniform sampler2D tA0, tC0; uniform float uCotto, uSteso;" : ""}
         ${RUMORE}`)
       .replace("#include <map_fragment>", `
@@ -127,7 +128,7 @@ export function matPizza(inf: Infornata, c: Calore, tO: Contatto = { value: BIAN
           pc0 = mix(mix(vec4(pasta, .88), pc0, orlo), pc0, steso); pa0.yz *= mix(mix(.35, 1., orlo), 1., steso);
           pa0.yz += normalize(q + 1e-4) * -.5 * smoothstep(.0, .012, uSteso * 1.35 - via) * smoothstep(.05, .012, uSteso * 1.35 - via) * (1. - orlo); }
         pc = mix(pc0, pc, mk); pa = mix(pa0, pa, mk);` : ""}
-        float oc = texture2D(tO, vP).r; oc *= oc; ${cruda ? "oc = mix(1., oc, smoothstep(.0, .5, uCotto));" : ""} diffuseColor.rgb *= pc.rgb * mix(vec3(.34, .17, .10), vec3(1.), oc);`)
+        float oc = texture2D(tO, vP).r, xo = (vP.x * 2. - 1.) * uPosa.z; oc = mix(1., oc * oc, smoothstep(.55, .95, min((uPosa.x - xo) / 1.1, uPosa.y * 2.2 - (xo + 3.) * .2))); ${cruda ? "oc = mix(1., oc, smoothstep(.0, .5, uCotto));" : ""} diffuseColor.rgb *= pc.rgb * mix(vec3(.34, .17, .10), vec3(1.), oc);`)
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = pc.a * mix(.62, 1., oc);")
       .replace("#include <normal_fragment_maps>", `
         { vec2 d = normalize(vD + 1e-5);
@@ -153,7 +154,7 @@ export function matOmbra(c: Calore) {
 }
 
 export function makePizza(inf: Infornata, opz: Opz = {}) {
-  const calore: Calore = { uCotto: { value: 1 }, uSteso: { value: 1 }, uArde: { value: 0 }, uLuce: { value: 0.05 } };
+  const calore: Calore = { uCotto: { value: 1 }, uSteso: { value: 1 }, uArde: { value: 0 }, uLuce: { value: 0.05 }, uPosa: { value: new THREE.Vector3(99, 9, campo(inf.forma)[0]) } };
   const contatto: Contatto = { value: BIANCO }, mat = matPizza(inf, calore, contatto), g = new THREE.Group();
   const su = new THREE.Mesh(pelle(inf, opz), mat);
   su.castShadow = su.receiveShadow = true;

@@ -29,7 +29,7 @@ const STRADA: Posto[][] = [
   [["tagliere", 0, 0.3, -18, 0, 0, 0.85], ["fungo", -0.45, 0.25, 20, 0, 0, 1, 0.185], ["fungo", -0.15, 0.5, 80, 0, 100, 1, 0.185], ["fungo", -0.6, 0.55, 140, 10, 98, 1, 0.185], ["peperoncino", 0.4, 0.2, 30, 0, 0, 1, 0.185], ["peperoncino", 0.5, 0.5, -50, 30, 0, 1, 0.185], ["aglio", 0.2, -0.75, 10], ["spicchio", -1.15, -0.45, 60], ["fungo", 1.35, 0.65, 0]],
   [["cipolla", -0.32, 1.25, 0], ["cipolla", 0.12, 0.95, 90], ["patata", 0.02, 1.55, 60], ["patata", 0.42, 1.35, 140, 20, 0], ["carciofo", 0.6, 0.85, 30, 0, 96], ["carciofo", -0.55, 0.8, 0]],
   [["carciofo", -1.5, 0.3, 80, 0, 97], ["limone", -0.35, 0.55, 20], ["limone", 0, 0.2, 100], ["limone", 0.1, 0.75, 200], ["vongola", 0.5, 0.95, 0, 78, 0], ["vongola", 0.75, 0.68, 110, 74, 0], ["cozza", 0.8, 0.3, 60, 88, 0], ["cozza", 1.15, 0.5, 120, 86, 0], ["valva", 1.2, 0.95, 30, 5, 0]],
-  [["vongola", -0.6, -1.55, 20, 76, 0], ["valva", -0.35, -1.95, 140, 5, 0], ["cozza", -0.9, -1.95, 60, 88, 0], ["limone", 0.1, -1.55, 60], ["datterino", 0.5, -1.35, 0, 0, 94], ["datterino", 0.72, -1.68, 80, 0, 90], ["datterino", 0.88, -1.32, 170, 0, 96], ["fungo", 1.15, -1.95, 40], ["fungo", 1.4, -1.68, 100, 0, 100]],
+  [["vongola", 0.7, -1.55, 20, 76, 0], ["valva", 0.95, -1.95, 140, 5, 0], ["cozza", 0.4, -1.95, 60, 88, 0], ["limone", 1.4, -1.55, 60], ["datterino", 1.8, -1.35, 0, 0, 94], ["datterino", 2.02, -1.68, 80, 0, 90], ["datterino", 2.18, -1.32, 170, 0, 96], ["fungo", 2.45, -1.95, 40], ["fungo", 2.7, -1.68, 100, 0, 100]],
   [], [],
 ];
 
@@ -37,7 +37,7 @@ export function makeNatura(posti: [number, number, number][], piccolo: boolean) 
   const group = new THREE.Group(), attorno = posti.map(() => new THREE.Group()), strada = posti.map(() => new THREE.Group()), arrivi = new Map<Cosa, (o: THREE.Object3D) => void>();
   group.add(...attorno, ...strada); const attesa: [Cosa, THREE.Group][] = [];
   const metti = (g: THREE.Group, lista: Posto[], cx: number, cz: number) => { for (const [chi, x, z, ry = 0, rx = 0, rz = 0, s = 1, su = 0] of lista) { const o = new THREE.Group(); o.userData.su = su; o.position.set(cx + x, 0, cz + z); o.rotation.set(rx * G, ry * G, rz * G, "YXZ"); o.scale.setScalar(MISURA[chi] * s); g.add(o); attesa.push([chi, o]); } };
-  posti.forEach(([x, , z], n) => { metti(attorno[n], ATTORNO[n], x, z); if (posti[n + 1]) metti(strada[n], STRADA[n], (x + posti[n + 1][0]) / 2, z); });
+  posti.forEach(([x, , z], n) => { metti(attorno[n], piccolo && !n ? ATTORNO[n].filter((o) => o[2] < 0) : ATTORNO[n], x, z); /* in apertura, da telefono, davanti alla pizza c'è il testo */ if (posti[n + 1]) metti(strada[n], STRADA[n], (x + posti[n + 1][0]) / 2, z); });
   const P = new THREE.Vector3(), M = new THREE.Matrix4();
   return {
     group,

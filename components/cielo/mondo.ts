@@ -139,7 +139,7 @@ export function createMondo(canvas: HTMLCanvasElement, opts: Opz): MondoApi {
   });
 
   let target = 0, u = 0, raf = 0, last = 0, visible = true, disposed = false, pronto = false, salta = true, attesa = 0;
-  let time = 0, p = 0, drag = 0, lento = 0, apri = 0, aperto = false, acceso = -1;
+  let time = 0, p = 0, drag = 0, lento = 0, apri = 0, aperto = false, acceso = -1, mosso = 0, lavoro = 0;
   const larghe: Record<string, number> = {}, saliti: Record<string, number> = {}, mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   const onMouse = (e: PointerEvent) => { if (e.pointerType === "mouse") { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; } };
   addEventListener("pointermove", onMouse, { passive: true });
@@ -153,11 +153,11 @@ export function createMondo(canvas: HTMLCanvasElement, opts: Opz): MondoApi {
 
     for (const c of prova.children.slice()) { prova.remove(c); if (c instanceof THREE.InstancedMesh) c.dispose(); }
     for (let n = pronto ? 1 : 4; n && coda.length; n--) prova.add(coda.shift()!);
-    if (pronto && raw < 0.2) lento = lerp(lento, raw > 0.022 ? 1 : 0, 0.02); // se la macchina fatica cala la risoluzione, non la scena
-    if (lento > 0.6 && dpr > 0.8) { dpr = Math.max(0.8, dpr - 0.25); lento = 0; resize(); }
+    if (pronto && raw < 0.2 && now - lavoro > 200) lento = lerp(lento, raw > 0.022 ? 1 : 0, 0.02); // se la macchina fatica cala la risoluzione, non la scena. I fotogrammi persi per costruire non contano
+    if (lento > (dpr > 1.1 ? 0.35 : 0.6) && dpr > 0.8) { dpr = Math.max(0.8, dpr - 0.2); lento = 0; resize(); }
 
     u = opts.reduced || salta || Math.abs(target - u) > 2.5 ? target : lerp(u, target, segui(7.5));
-    salta = false;
+    salta = false; if (Math.abs(target - u) > 0.002 || bus.press || bus.dragging) mosso = now;
     p = lerp(p, bus.press ? 1 : 0, segui(bus.press ? 3.4 : 2.2));
     if (!bus.press && p < 0.0005) p = 0;
     if (pronto) apri = opts.reduced || u > 0.6 ? 1 : Math.min(1, apri + Math.min(raw, 0.1) / 3.0);
@@ -218,14 +218,17 @@ export function createMondo(canvas: HTMLCanvasElement, opts: Opz): MondoApi {
   via();
   opts.onPrimo();
   /* ── cantiere: un atto alla volta, a pezzi. Il primo apre il sito, gli altri si fanno mentre si guarda ── */
-  const pausa = () => new Promise<void>((ok) => { if (document.hidden) setTimeout(ok, 30); else requestAnimationFrame(() => setTimeout(ok, 0)); });
+  let inCorso = 0;
+  const giro = () => new Promise<void>((ok) => { if (document.hidden) setTimeout(ok, 30); else requestAnimationFrame(() => setTimeout(ok, 0)); });
+  /** Mentre chi guarda si muove si lavora solo alla scena che ha davanti o a quella dopo: il resto aspetta che si fermi */
+  const pausa = async () => { do await giro(); while (!disposed && pronto && Math.abs(inCorso - target - 0.5) > 1 && performance.now() - mosso < 260); lavoro = performance.now(); };
   const q: Qualita = { renderer, piccolo, pausa, luna, ...(piccolo ? { mappa: 1024, raggi: 64, giri: 220 } : { mappa: 2048, raggi: 92, giri: 340 }) };
   void (async () => {
     const t0 = performance.now(), daFare = FABBRICHE.map((_, i) => i);
     while (daFare.length && !disposed) {
       // prima quello che si sta per vedere
       const qui = Math.floor(target + 0.5), i = daFare.reduce((m, x) => (Math.abs(x - qui) + (x < qui ? 0.5 : 0) < Math.abs(m - qui) + (m < qui ? 0.5 : 0) ? x : m));
-      daFare.splice(daFare.indexOf(i), 1);
+      daFare.splice(daFare.indexOf(i), 1); inCorso = i;
       await pausa(); if (disposed) return;
       const vere = natura.carica(i, async (o) => { await fx.compila(o); prepara(o); }), a = await FABBRICHE[i](q); if (disposed) return;
       a.group.visible = false; a.group.position.set(...POSTI[i]); atti[i] = a; scene.add(a.group);

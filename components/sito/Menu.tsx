@@ -12,7 +12,7 @@ function Voce({ p, metro }: { p: Pizza; metro: boolean }) {
   const righe = useOrdine().filter((r) => r.nome === p.nome);
   return (
     <li className="voce">
-      <div><h4>{p.nome}</h4>{p.ingredienti && <p>{p.ingredienti}</p>}</div>
+      <div><h4>{p.nome.split(/(\d[\d/]*)/).map((t, i) => i % 2 ? <span key={i}>{t}</span> : t)}</h4>{p.ingredienti && <p>{p.ingredienti}</p>}</div>
       <div className="prezzi">
         {MISURE.filter((m) => p.prezzi[m.id]).map((m) => {
           const mis: Misura | null = metro ? null : m.id, n = righe.find((r) => r.misura === mis)?.n ?? 0;

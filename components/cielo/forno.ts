@@ -217,7 +217,9 @@ precision highp float; varying vec2 vUv; uniform sampler2D uAlt;
 void main(){ float h = clamp(texture2D(uAlt, vUv).x * 4. + .5, 0., .99999), a = floor(h * 255.) / 255.; gl_FragColor = vec4(a, fract(h * 255.), 0., 1.); }`;
 
 /** Inforna una ricetta: restituisce le superfici e la quota di ogni punto, che serve per appoggiarci gli ingredienti */
-export function inforna(renderer: THREE.WebGLRenderer, r: Ricetta, lato: number, ancheCruda = false): Infornata {
+/** I quattro passaggi di cottura si preparano una volta per tutte le pizze: rifarli ogni volta fermerebbe la pagina */
+const passaggi = new WeakMap<THREE.WebGLRenderer, { mats: THREE.ShaderMaterial[]; uniforms: Record<string, THREE.IUniform> }>();
+export async function inforna(renderer: THREE.WebGLRenderer, r: Ricetta, lato: number, ancheCruda = false): Promise<Infornata> {
   const forma = makeForma(r), rnd = caso(r.seme * 31 + 7);
   const ciuffi: THREE.Vector4[] = [];
   for (let i = 0; i < r.ciuffi[0]; i++) { // sparsi, non a griglia: di venti posti a caso si tiene il più libero
@@ -245,7 +247,10 @@ export function inforna(renderer: THREE.WebGLRenderer, r: Ricetta, lato: number,
     uSeme: { value: r.seme }, uVelo: { value: r.velo }, uSugo: { value: r.sugo }, uCotta: { value: 1 }, uBrace: { value: r.brace }, uGiallo: { value: r.giallo ?? 0 }, uFondo: { value: new THREE.Color(r.fondo ?? 0xf3dcae) },
     uAlt: { value: null as THREE.Texture | null }, uPend: { value: null as THREE.Texture | null }, uPx: { value: new THREE.Vector2(1 / largoT, 1 / altoT) }, uCampo: { value: new THREE.Vector2(...cc) }, uAsse: { value: forma.asse },
   };
-  const mk = (fragmentShader: string) => new THREE.ShaderMaterial({ uniforms, fragmentShader, depthTest: false, depthWrite: false, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }" });
+  let pronti = passaggi.get(renderer);
+  const mk = (fragmentShader: string) => new THREE.ShaderMaterial({ uniforms: pronti!.uniforms, fragmentShader, depthTest: false, depthWrite: false, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }" });
+  if (!pronti) { pronti = { mats: [], uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, { value }]) => [k, { value }])) }; pronti.mats = [ALTEZZE, PENDENZE, COLORI, IMPACCHETTA].map(mk); passaggi.set(renderer, pronti); }
+  const { mats, uniforms: comuni } = pronti;
   const rt = (w: number, h: number, tipo: THREE.TextureDataType, finale: boolean) => new THREE.WebGLRenderTarget(w, h, {
     type: tipo, depthBuffer: false, generateMipmaps: finale, minFilter: finale ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, magFilter: THREE.LinearFilter, anisotropy: finale ? 8 : 1,
   });
@@ -255,26 +260,25 @@ export function inforna(renderer: THREE.WebGLRenderer, r: Ricetta, lato: number,
     col.texture.colorSpace = THREE.SRGBColorSpace;
     return { g, alt, col, quote: new Uint8Array(QX * Q * 4) };
   });
-  const cuoci = () => {
+  const cuoci = async () => {
     const bozza = rt(largoT, altoT, THREE.HalfFloatType, false), piccolo = rt(QX, Q, THREE.UnsignedByteType, false);
-    const mats = [ALTEZZE, PENDENZE, COLORI, IMPACCHETTA].map(mk);
-    const old = renderer.getRenderTarget(), ae = renderer.autoClear;
     const passa = (m: THREE.Material, t: THREE.WebGLRenderTarget) => { quadro.material = m as THREE.MeshBasicMaterial; renderer.setRenderTarget(t); renderer.render(sc, cam); };
-    renderer.autoClear = true;
     for (const { g, alt, col, quote } of piani) {
-      uniforms.uCotta.value = g; uniforms.uN.value = g ? ciuffi.length : 0; uniforms.uAlt.value = null; uniforms.uPend.value = null;
+      const old = renderer.getRenderTarget(), ae = renderer.autoClear; renderer.autoClear = true;
+      for (const [k, u] of Object.entries(uniforms)) comuni[k].value = u.value;
+      comuni.uCotta.value = g; comuni.uN.value = g ? ciuffi.length : 0; comuni.uAlt.value = null; comuni.uPend.value = null;
       passa(mats[0], bozza);
-      uniforms.uAlt.value = bozza.texture;
+      comuni.uAlt.value = bozza.texture;
       passa(mats[1], alt);
-      uniforms.uPend.value = alt.texture;
+      comuni.uPend.value = alt.texture;
       passa(mats[2], col);
       passa(mats[3], piccolo);
-      renderer.readRenderTargetPixels(piccolo, 0, 0, QX, Q, quote);
+      renderer.setRenderTarget(old); renderer.autoClear = ae;
+      await renderer.readRenderTargetPixelsAsync(piccolo, 0, 0, QX, Q, quote); // si aspetta la scheda video senza fermare la pagina
     }
-    renderer.setRenderTarget(old); renderer.autoClear = ae;
-    bozza.dispose(); piccolo.dispose(); mats.forEach((m) => m.dispose());
+    bozza.dispose(); piccolo.dispose();
   };
-  cuoci();
+  await cuoci();
   const teglia = ({ alt, col, quote }: (typeof piani)[number]): Teglia => {
     const q = (i: number, j: number) => { const k = (Math.min(Q - 1, Math.max(0, j)) * QX + Math.min(QX - 1, Math.max(0, i))) * 4; return ((quote[k] + quote[k + 1] / 255) / 255 - 0.5) / 4; };
     return {
@@ -288,7 +292,7 @@ export function inforna(renderer: THREE.WebGLRenderer, r: Ricetta, lato: number,
   return {
     forma, ciuffi, ricetta: r, cotta: teglia(piani[0]), cruda: piani[1] ? teglia(piani[1]) : null,
     /** Dopo che il telefono ha tolto e ridato la scheda video le superfici vanno rifatte */
-    rifai: cuoci,
+    rifai: () => void cuoci(),
     dispose() { for (const { alt, col } of piani) { alt.dispose(); col.dispose(); } tForma.dispose(); quadro.geometry.dispose(); },
   };
 }

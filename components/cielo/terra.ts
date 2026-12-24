@@ -22,21 +22,21 @@ export function lamina(raggio: (a: number) => number, spesso: number, quota: (x:
 const pieghe = (seme: number, forza: number, passo: number) => { const n = rumore(seme); return (x: number, z: number) => n(x * passo, z * passo) * forza; };
 
 /* ── Funghi champignon a fette, trifolati ── */
+/** Mezzo profilo di uno champignon tagliato per il lungo: cappello, orlo che rientra, lamelle, gambo. Raggio del cappello 1 */
+const MEZZO: [number, number][] = [[0, 0.80], [0.36, 0.76], [0.66, 0.60], [0.88, 0.35], [0.99, 0.08], [0.97, -0.08], [0.86, -0.16], [0.64, -0.12], [0.42, -0.06], [0.29, -0.11], [0.25, -0.32], [0.25, -0.60], [0.30, -0.80], [0.20, -0.93], [0, -0.96]], CUORE = 0.12;
+const profilo = new THREE.SplineCurve(MEZZO.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(220).map(({ x, y }) => [Math.atan2(y - CUORE, x), Math.hypot(x, y - CUORE)]);
+const fungo = (a: number) => { const f = Math.atan2(Math.sin(a), Math.abs(Math.cos(a))), i = Math.max(1, profilo.findIndex(([q]) => q <= f)), [a0, r0] = profilo[i - 1], [a1, r1] = profilo[i]; return lerp(r0, r1, Math.min(1, Math.max(0, (a0 - f) / Math.max(1e-6, a0 - a1)))); };
 export function funghi(): Pezzo {
-  const sagoma = (a: number) => { // cappello in alto, gambo in basso: a = -90° è il gambo
-    const s = ((a % TAU) + TAU) % TAU, giu = Math.abs(((s - TAU * 0.75 + TAU * 1.5) % TAU) - TAU / 2);
-    if (giu < 0.30) return 0.92 / Math.cos(giu * 0.9);
-    if (giu < 1.15) return lerp(0.92, 0.36, Math.min(1, (giu - 0.30) / 0.22)) + (giu > 0.75 ? ((giu - 0.75) / 0.4) ** 1.6 * 0.66 : 0);
-    return 1.02 - 0.12 * Math.abs(Math.cos(s)) ** 6 * 0;
-  };
+  const R = 0.102;
   return {
-    g: [1, 2, 3].map((k) => lamina((a) => sagoma(a) * 0.105, 0.017, pieghe(k, 0.022, 13), { nu: 72, sz: 0.86 })),
-    m: cibo({ roughness: 0.34, luce: 0.08, glsl: `
-      float n = fbm(o.xz * 34. + s * 17.), f = fbm(vec2(o.x * 70., o.z * 34.)), orlo = smoothstep(.80, .97, t.y);
-      col = mix(C(236., 214., 172.), C(198., 152., 96.), smoothstep(.3, .75, n + s * .25)); col = mix(col, C(126., 78., 40.), orlo * .85);
-      float lam = smoothstep(.034, .0, abs(o.z - .006 + abs(o.x) * .16)) * smoothstep(.10, .03, abs(o.x)) ; col = mix(col, C(96., 58., 34.), lam * (.45 + .5 * f));
-      float to = smoothstep(.60, .85, fbm(o.xz * 20. + s * 41.)); col = mix(col, C(112., 62., 26.), to * .7);
-      h = f * .0007 + n * .0024; ru = mix(.16, .44, n);` }),
+    g: [1, 2, 3, 4].map((k) => { const on = rumore(k * 37), p = pieghe(k, 0.016, 11), lato = k % 2 ? 1 : -1; return lamina((a) => fungo(a) * R * (1 + on(Math.cos(a) * 1.2, Math.sin(a) * 1.2) * 0.10), 0.013, (x, z) => p(x, z) + (x * x * 1.5 + z * z * 0.7) * lato, { nu: 132, sz: 0.94 + 0.03 * k }); }),
+    m: cibo({ roughness: 0.34, luce: 0.10, glsl: `
+      vec2 q = o.xz / ${R.toFixed(3)}; q.y += ${CUORE.toFixed(2)}; float X = abs(q.x), n = fbm(o.xz * 30. + s * 17.), f = fbm(vec2(o.x * 90. + s * 5., o.z * 16.)), g = vn(o.xz * 210.);
+      float gambo = smoothstep(.31, .24, X) * smoothstep(.02, -.08, q.y), sotto = mix(-.10, -.15, smoothstep(.3, .8, X)), lam = smoothstep(sotto + .22, sotto + .12, q.y + (n - .5) * .09) * smoothstep(.25, .31, X) * smoothstep(1., .90, X);
+      float pelle = smoothstep(.84, .97, t.y) * smoothstep(-.10, .02, q.y), oro = smoothstep(.42, .80, n * .75 + t.y * .30 + s * .16);
+      col = mix(C(244., 228., 196.), C(226., 194., 146.), n); col = mix(col, C(236., 214., 176.), gambo * (.4 + .6 * f)); col = mix(col, C(196., 138., 76.), oro * .72); col = mix(col, C(134., 80., 38.), smoothstep(.66, .92, n * .7 + t.y * .32) * .60);
+      float riga = .5 + .5 * sin(X * 128. + n * 5.); col = mix(col, mix(C(120., 78., 50.), C(158., 112., 74.), riga * .6 + n * .4), lam * (.55 + .35 * n)); col = mix(col, C(126., 78., 42.), pelle * .85);
+      h = f * .0008 * gambo + n * .0030 + g * .0004 - lam * (.0014 + .0003 * riga); ru = mix(.14, .40, n);` }),
   };
 }
 /** Cardoncelli: listelli carnosi, dorati ai bordi */
@@ -72,11 +72,11 @@ export function cardi(): Pezzo {
   return {
     g: [1, 2, 3].map((k) => { const l = 0.055 + k * 0.012, on = rumore(k * 5); return trama(26, 18, (u, v) => {
       const a = -u * TAU, x = (v - 0.5) * 2 * l, chiudi = Math.min(1, Math.min(v, 1 - v) * 9) ** 0.4, su = Math.sin(a), cav = su < 0 ? 0.3 : 1, w = 0.036 * (1 + 0.16 * on(x * 20, k));
-      return [x + on(su * 2, Math.cos(a) * 2, k) * 0.008, su * 0.015 * chiudi * cav + on(x * 11, 0) * 0.016 + 0.007 * Math.cos(a) ** 2, (Math.cos(a) * w + 0.0014 * Math.cos(a * 11)) * chiudi + on(x * 9, 3) * 0.024];
+      return [x + on(su * 2, Math.cos(a) * 2, k) * 0.008, su * 0.015 * chiudi * cav + on(x * 11, 0) * 0.016 + 0.007 * Math.cos(a) ** 2, (Math.cos(a) * w + 0.0005 * Math.cos(a * 7)) * chiudi + on(x * 9, 3) * 0.024];
     }, true); }),
     m: cibo({ roughness: 0.3, luce: 0.16, glsl: `
-      float n = fbm(o.xz * 26. + s * 3.), f = fbm(vec2(o.x * 9. + s * 5., o.z * 130.)); col = mix(C(226., 214., 152.), C(190., 178., 104.), n); col = mix(col, C(240., 232., 190.), f * .45);
-      col = mix(col, C(176., 118., 48.), smoothstep(.42, .72, n + s * .16) * .75); col = mix(col, C(104., 60., 24.), smoothstep(.70, .88, n + s * .10) * .6); h = f * .0030 + n * .002; ru = mix(.16, .40, n);` }),
+      float n = fbm(o.xz * 26. + s * 3.), f = fbm(vec2(o.x * 7. + s * 5., o.z * 58.)); col = mix(C(226., 214., 152.), C(190., 178., 104.), n); col = mix(col, C(240., 232., 190.), f * .45);
+      col = mix(col, C(176., 118., 48.), smoothstep(.42, .72, n + s * .16) * .75); col = mix(col, C(104., 60., 24.), smoothstep(.70, .88, n + s * .10) * .6); h = f * .0014 + n * .0028; ru = mix(.12, .34, n);` }),
   };
 }
 /** Fetta di salume tagliata sottile: strisce di grasso e magro, orli croccanti */
@@ -100,7 +100,7 @@ export const guanciale = () => salume({ lungo: 0.15, largo: 0.036, magro: [198, 
 export function scaglie(): Pezzo {
   return {
     g: [1, 2, 3].map((k) => { const n = rumore(k * 17); return lamina((a) => { const l = [3, 4, 5][k - 1], f = ((a + k) % (TAU / l)) - TAU / l / 2; return 0.052 * (Math.cos(TAU / l / 2) / Math.cos(f)) ** 0.8 * (1 + n(Math.cos(a) * 3.4, Math.sin(a) * 3.4) * 0.30); }, 0.0050, (x, z) => x * x * (6 + k * 3) + n(x * 26, z * 26) * 0.007, { nu: 44, sx: 1.25, sz: 0.82 }); }),
-    m: cibo({ roughness: 0.46, luce: 0.05, glsl: `float n = fbm(o.xz * 46. + s * 9.), r = fbm(vec2(o.x * 16. + s * 4., o.z * 170.)), g = smoothstep(.66, .84, vn(o.xz * 120. + s * 7.)); col = mix(C(238., 212., 152.), C(212., 170., 96.), n * .7 + r * .4); col = mix(col, C(250., 236., 198.), g * .6); col = mix(col, C(178., 122., 58.), smoothstep(.80, 1., t.y) * .55); h = n * .0026 + r * .0022 + g * .0010; ru = .34 + n * .3;` }),
+    m: cibo({ roughness: 0.46, luce: 0.05, glsl: `float n = fbm(o.xz * 46. + s * 9.), r = fbm(vec2(o.x * 14. + s * 4., o.z * 40.)), g = smoothstep(.66, .84, vn(o.xz * 120. + s * 7.)); col = mix(C(238., 212., 152.), C(212., 170., 96.), n * .7 + r * .4); col = mix(col, C(250., 236., 198.), g * .6); col = mix(col, C(178., 122., 58.), smoothstep(.80, 1., t.y) * .55); h = n * .0030 + r * .0008 + g * .0009; ru = .34 + n * .3;` }),
   };
 }
 /** Anelli di cipolla appassita */
@@ -117,7 +117,7 @@ export function cipolla(): Pezzo {
 export function salsiccia(): Pezzo {
   return {
     g: [21, 22, 23, 24].map((k) => { const g = sasso(k, 0.1, 8), p = g.getAttribute("position") as THREE.BufferAttribute, a = rumore(k * 3), b = rumore(k * 7); for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), q = 1 + a(x * 5, y * 5, z * 5) * 0.30 + b(x * 11, y * 11, z * 11) * 0.16; p.setXYZ(i, x * q * 1.25, y * q * 0.8, z * q); } return liscia(g); }),
-    m: cibo({ roughness: 0.5, luce: 0.07, glsl: `float n = vn3(o * 4. + s * 21.), f = vn3(o * 13. + s * 3.), g = vn3(o * 34.); col = mix(C(204., 128., 92.), C(152., 84., 54.), n); col = mix(col, C(232., 190., 150.), smoothstep(.60, .80, f) * .7); col = mix(col, C(88., 42., 22.), smoothstep(.55, .85, n * .7 + g * .3 + s * .12) * .65); h = f * .0050 + g * .0022; ru = mix(.24, .55, g);` }),
+    m: cibo({ roughness: 0.4, luce: 0.12, glsl: `float n = vn3(o * 4. + s * 21.), f = vn3(o * 13. + s * 3.), g = vn3(o * 34.); col = mix(C(226., 160., 126.), C(190., 118., 84.), n); col = mix(col, C(244., 214., 184.), smoothstep(.58, .74, f) * .75); col = mix(col, C(120., 64., 36.), smoothstep(.60, .88, n * .75 + f * .2 + s * .14) * .62); h = f * .0055 + g * .0009; ru = mix(.16, .40, f);` }),
   };
 }
 /** Rifà le normali senza lasciare cuciture dove i vertici coincidono */
