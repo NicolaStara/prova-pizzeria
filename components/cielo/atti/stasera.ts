@@ -43,16 +43,7 @@ function makeCartone(nome: THREE.Mesh) {
   return { group: g, coperchio };
 }
 
-/** Una fotografia vera del pizzaiolo, stampata su carta e appoggiata ai cartoni. Non ritoccata. C'è solo se NEXT_PUBLIC_FOTO_PIZZAIOLO=1: prima serve il suo consenso */
-async function makeStampa() {
-  const img = await new THREE.ImageLoader().loadAsync("/privato/pizzaiolo.webp"), orlo = 44, cv = document.createElement("canvas"), c = cv.getContext("2d")!;
-  cv.width = img.width + orlo * 2; cv.height = img.height + orlo * 2; c.fillStyle = "#f4efe6"; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, orlo, orlo);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  const alto = 1.34, g = new THREE.PlaneGeometry((alto * cv.width) / cv.height, alto, 10, 14).translate(0, alto / 2, 0), p = g.getAttribute("position");
-  for (let i = 0; i < p.count; i++) p.setZ(i, 0.05 * (p.getX(i) / 0.57) ** 2 + 0.03 * Math.sin((p.getY(i) / alto) * Math.PI)); g.computeVertexNormals(); // la carta non è mai piatta
-  const carta = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: 0.42, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.16 })), base = new THREE.Group(); carta.castShadow = carta.receiveShadow = true; carta.rotation.x = -0.30; base.add(carta);
-  return base;
-}
+/** La fotografia vera del pizzaiolo, in rilievo dentro una cornice. C'è solo se NEXT_PUBLIC_FOTO_PIZZAIOLO=1: prima serve il suo consenso */
 const STAMPA = process.env.NEXT_PUBLIC_FOTO_PIZZAIOLO === "1";
 
 /** 7 · Stasera: il cartone aperto sul bancone, la pizza che fuma */
@@ -64,7 +55,7 @@ export async function stasera(q: Qualita): Promise<Atto> {
   scatola.group.add(pizza); group.add(scatola.group);
   // altri cartoni pronti, chiusi e impilati
   for (const [x, z, r, y] of [[2.55, -1.75, -0.32, 0], [2.48, -1.82, -0.18, H + S], [2.6, -1.78, -0.42, (H + S) * 2]] as const) { const c = scatola.group.clone(true); c.remove(c.children[2]); c.children[1].rotation.x = 0; c.position.set(x, y, z); c.rotation.y = r; group.add(c); }
-  if (STAMPA) { const s = await makeStampa(); s.position.set(1.93, 0.004, -0.3); s.rotation.y = -0.34; group.add(s); }
+  if (STAMPA) { const s = await (await import("../fotoviva")).makeFotoViva(); s.position.set(1.92, 0, -0.1); s.rotation.y = -0.34; group.add(s); }
   await q.pausa();
   const vap = makeVapore(2.3, 2.2); vap.mesh.position.set(0, 0.16, 0.15); group.add(vap.mesh);
   return {

@@ -31,6 +31,8 @@ main { position: relative; z-index: 1; overflow-x: clip; }
 .a2 { height: 270svh; }
 .a4 { height: 210svh; }
 .a5 { height: 200svh; } .a6 { height: 300svh; } .a7 { height: 160svh; }
+/* dal menu si arriva dove la scena è già composta: la pizza al metro tutta condita, il cartone sotto la testata */
+.a6 { scroll-margin-top: -165svh; } .a7 { scroll-margin-top: -14svh; }
 .pagina { position: sticky; top: 0; height: 100svh; }
 /* la notte è più fitta dietro il testo */
 .testo::before { content: ""; position: absolute; z-index: -1; inset: -7rem -9rem -7rem -12rem; background: radial-gradient(closest-side, rgb(var(--velo) / .78), rgb(var(--velo) / .52) 55%, transparent); pointer-events: none; opacity: 1 !important; transform: none !important; } .a0 .testo::before, .a6 .testo::before { content: none; }
@@ -153,7 +155,7 @@ main { position: relative; z-index: 1; overflow-x: clip; }
   .testo h2 { font-size: clamp(2.2rem, 9.6vw, 3.4rem); } .testo h2.nome, .a3 .testo h2.nome, .a7 .testo h2.nome { font-size: clamp(3.8rem, 21vw, 7rem); } .a5 .testo h2.nome { font-size: clamp(3.4rem, 18.5vw, 6.4rem); } .a7 .testo h2.nome { font-size: clamp(3rem, 15.4vw, 6rem); } .a2 .testo > p { max-width: none; } .marchio { font-size: clamp(4.6rem, 25vw, 10rem); }
   .testo > p { font-size: 1.05rem; line-height: 1.42; } .azioni { gap: .7rem .9rem; } .a0 .campo { inset: 9.5% 4% 52%; } .a0 .testo { background: none; } .a0 .sotto { font-size: 1.15rem; }
   /* l'ultima: testo raccolto e pulsanti in riga, così alla scena resta metà schermo */ .atto.a7 .testo { gap: .6rem; padding-top: 1.6rem; } .atto.a7 .testo::after { height: 12svh; } .a7 .azioni { flex-wrap: nowrap; gap: .8rem; } .a7 .azioni .btn { flex: none; padding-inline: 1rem; } .a7 .premi { min-width: 0; gap: .6rem; padding-right: 0; }
-  .a6 { height: 260svh; } .a6 .campo { inset: 9% 2% 52%; } .a6 .testo { gap: .8rem; } .atto.a6 .testo::after { content: none; } .a6 h2 { max-width: none; font-size: clamp(1.7rem, 7.4vw, 2.5rem); }
+  .a6 { height: 260svh; scroll-margin-top: -145svh; } .a6 .campo { inset: 9% 2% 52%; } .a6 .testo { gap: .8rem; } .atto.a6 .testo::after { content: none; } .a6 h2 { max-width: none; font-size: clamp(1.7rem, 7.4vw, 2.5rem); }
   /* bersagli da 48 px per il dito, senza allargare la pagina */ .nome-breve { display: inline-flex; align-items: center; min-height: 48px; } .numeri { gap: 0; } .numeri a { min-height: 48px; } .scelta label::after { content: ""; position: absolute; inset: -4px 0; }
   .metro { display: grid; gap: .55rem; width: 100%; } .opzione { grid-template-columns: 6.6rem 1fr; align-items: center; gap: 0; } .scelta label { flex: 1; } .scelta span { padding: .3rem .4rem; }
   .metro .btn { margin: 0; }
