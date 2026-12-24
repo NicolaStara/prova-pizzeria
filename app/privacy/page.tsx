@@ -1,111 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LOCALE } from "@/lib/pizzeria";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "Informativa sulla privacy ai sensi del GDPR - Meccatronica di Maccioni Beniamino",
-  robots: { index: false },
-};
+export const metadata: Metadata = { title: "Privacy", description: "Quali dati usa questo sito: nessun cookie, nessuna statistica.", alternates: { canonical: "/privacy" } };
 
-export default function PrivacyPage() {
+export default function Privacy() {
   return (
-    <div className="legal-page">
-      <div className="legal-container">
-        <div className="legal-back">
-          <Link href="/">← Torna al sito</Link>
-        </div>
-
-        <h1 className="legal-title">Privacy Policy</h1>
-        <p className="legal-updated">Ultimo aggiornamento: gennaio 2026</p>
-
-        <div className="legal-content">
-          <section>
-            <h2>1. Titolare del Trattamento</h2>
-            <p>
-              <strong>B.M. Meccatronica di Maccioni Beniamino</strong><br />
-              Via Andromeda 14, 09016 Iglesias (SU)<br />
-              P.IVA: 03983600929<br />
-              Email: maccionibeniamino@gmail.com<br />
-              Tel: +39 347 793 8753
-            </p>
-          </section>
-
-          <section>
-            <h2>2. Tipologie di Dati Raccolti</h2>
-            <p>Il presente sito raccoglie i seguenti dati personali:</p>
-            <ul>
-              <li><strong>Dati di contatto</strong> (nome, numero di telefono) forniti tramite il modulo di contatto o il sistema di prenotazione</li>
-              <li><strong>Dati di navigazione</strong> raccolti automaticamente (indirizzo IP, browser, pagine visitate) tramite strumenti di analisi</li>
-              <li><strong>Cookie</strong> tecnici e analitici (vedi Cookie Policy)</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2>3. Finalità del Trattamento</h2>
-            <p>I dati raccolti vengono utilizzati per:</p>
-            <ul>
-              <li>Gestire le prenotazioni e le richieste di intervento</li>
-              <li>Rispondere alle comunicazioni degli utenti</li>
-              <li>Migliorare l&apos;esperienza di utilizzo del sito (analisi statistiche anonime)</li>
-              <li>Adempiere agli obblighi di legge</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2>4. Base Giuridica del Trattamento</h2>
-            <ul>
-              <li><strong>Esecuzione di un contratto</strong> (art. 6 §1 lett. b GDPR) per la gestione delle prenotazioni</li>
-              <li><strong>Consenso</strong> (art. 6 §1 lett. a GDPR) per i cookie analitici</li>
-              <li><strong>Legittimo interesse</strong> (art. 6 §1 lett. f GDPR) per la sicurezza del sito</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2>5. Conservazione dei Dati</h2>
-            <p>
-              I dati delle prenotazioni vengono conservati per 5 anni dalla data dell&apos;intervento,
-              in conformità agli obblighi fiscali italiani. I dati di navigazione vengono conservati
-              per un massimo di 13 mesi.
-            </p>
-          </section>
-
-          <section>
-            <h2>6. Condivisione dei Dati</h2>
-            <p>I dati non vengono venduti a terzi. Possono essere condivisi con:</p>
-            <ul>
-              <li><strong>Hotjar Inc.</strong> — analisi comportamentale del sito (solo con consenso)</li>
-              <li><strong>Twilio Inc.</strong> — invio notifiche WhatsApp per conferma prenotazioni</li>
-              <li><strong>Resend Inc.</strong> — invio email transazionali</li>
-              <li><strong>MongoDB Atlas (MongoDB Inc.)</strong> — archiviazione dati prenotazioni</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2>7. Diritti dell&apos;Interessato</h2>
-            <p>In conformità al GDPR, hai il diritto di:</p>
-            <ul>
-              <li>Accedere ai tuoi dati personali</li>
-              <li>Chiedere la rettifica di dati inesatti</li>
-              <li>Chiedere la cancellazione dei tuoi dati</li>
-              <li>Opporti al trattamento</li>
-              <li>Richiedere la portabilità dei dati</li>
-              <li>Revocare il consenso in qualsiasi momento</li>
-            </ul>
-            <p>
-              Per esercitare questi diritti, scrivi a:{" "}
-              <a href="mailto:maccionibeniamino@gmail.com">maccionibeniamino@gmail.com</a>
-            </p>
-          </section>
-
-          <section>
-            <h2>8. Reclami</h2>
-            <p>
-              Hai il diritto di proporre reclamo al Garante per la Protezione dei Dati Personali
-              (www.garanteprivacy.it) se ritieni che il trattamento dei tuoi dati violi il GDPR.
-            </p>
-          </section>
-        </div>
-      </div>
-    </div>
+    <main className="foglio-testo">
+      <h1>Privacy</h1>
+      <p>Questo sito non usa cookie, non raccoglie statistiche e non carica niente da altri siti.</p>
+      <h2>L’ordine</h2>
+      <p>Le pizze che aggiungi e quello che scrivi per il ritiro restano nel tuo browser. L’elenco si cancella quando chiudi la scheda.</p>
+      <p>Per inviarlo si apre WhatsApp col messaggio già scritto: lo leggi e decidi tu se mandarlo. Da quel momento valgono le regole di WhatsApp, e la pizzeria usa il messaggio solo per preparare l’ordine.</p>
+      <h2>Chi ospita il sito</h2>
+      <p>Il servizio che pubblica queste pagine può registrare l’indirizzo IP di chi le visita, per sicurezza e per il tempo necessario.</p>
+      <h2>A chi chiedere</h2>
+      <p>{LOCALE.nome}, {LOCALE.via}, {LOCALE.cap} {LOCALE.citta} ({LOCALE.prov}), telefono <a href={`tel:${LOCALE.fissoTel}`}>{LOCALE.fisso}</a>. Puoi chiedere di vedere, correggere o cancellare i tuoi dati, e rivolgerti al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer">Garante per la privacy</a>.</p>
+      <Link className="btn" href="/">Torna al sito</Link>
+    </main>
   );
 }

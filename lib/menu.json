@@ -1,0 +1,1168 @@
+{
+  "fonte": "https://www.sulcisfood.online/leclisse/ (menu digitale della pizzeria)",
+  "letto_il": "2026-12-24",
+  "valuta": "EUR",
+  "formati": {
+    "grande": "pizza intera",
+    "ridotta": "pizza ridotta",
+    "pezzo": "al pezzo",
+    "gigante": "il doppio del prezzo della grande"
+  },
+  "aggiunte": [
+    "Mozzarella AD + 0,50 (su pizza gigante + 1,00; su pizza al metro + 2,50)",
+    "Mozzarella vegana + 2,00",
+    "Ingredienti da + 0,50 a + 1,00",
+    "Ingredienti di mare da + 1,00 a + 2,00"
+  ],
+  "note": [
+    "I prodotti contrassegnati da (*) potrebbero essere in origine congelati",
+    "Pizze di mare: potrebbero contenere ingredienti surgelati"
+  ],
+  "menu": [
+    {
+      "categoria": "Pizze Classiche",
+      "pizze": [
+        {
+          "nome": "4 Formaggi",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Gorgonzola, Grana, Pecorino"
+        },
+        {
+          "nome": "4 Stagioni",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Champignon, Prosciutto cotto, Olive, Carciofi"
+        },
+        {
+          "nome": "Amatriciana",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Olive, Cipolle, Pancetta a cubetti, Pepe nero"
+        },
+        {
+          "nome": "Bismark",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Prosciutto cotto, Uovo, Grana"
+        },
+        {
+          "nome": "Bomba",
+          "prezzi": {
+            "grande": 10.0,
+            "ridotta": 6.3
+          },
+          "ingredienti": "Sugo, Mozzarella, Champignon, Olive, Prosciutto cotto, Melanzane, Wurstel, Salsiccia, Gorgonzola, Cipolla, Pomodoro fresco"
+        },
+        {
+          "nome": "Boscaiola",
+          "prezzi": {
+            "grande": 6.5,
+            "ridotta": 4.2,
+            "pezzo": 3.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Funghi champignon, Panna"
+        },
+        {
+          "nome": "Brontolo",
+          "prezzi": {
+            "grande": 9.0,
+            "ridotta": 6.0,
+            "pezzo": 4.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Asparagi, Porcini, Cipolle, Bufala (dopo cottura)"
+        },
+        {
+          "nome": "Buby",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Olive, Wurstel, Prosciutto cotto, Bufala"
+        },
+        {
+          "nome": "Calzone",
+          "prezzi": {
+            "grande": 6.5,
+            "ridotta": 4.2
+          },
+          "ingredienti": "Sugo, Mozzarella, Prosciutto cotto"
+        },
+        {
+          "nome": "Calzone Farcito",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8
+          },
+          "ingredienti": "Sugo, Mozzarella, Champignon, Prosciutto cotto, Carciofi"
+        },
+        {
+          "nome": "Campidanese",
+          "prezzi": {
+            "grande": 6.5,
+            "ridotta": 4.2,
+            "pezzo": 3.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Salsiccia fresca"
+        },
+        {
+          "nome": "Canadese",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5,
+            "pezzo": 3.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Champignon, Prosciutto cotto, Wurstel"
+        },
+        {
+          "nome": "Caprese",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5,
+            "pezzo": 3.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Olive, Ciliegina (dopo cottura), Basilico"
+        },
+        {
+          "nome": "Capricciosa",
+          "prezzi": {
+            "grande": 8.0,
+            "ridotta": 5.0,
+            "pezzo": 3.8
+          },
+          "ingredienti": "Sugo, Mozzarella, Champignon, Prosciutto cotto, Carciofi, Olive, Peperoni"
+        },
+        {
+          "nome": "Carbonara",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8
+          },
+          "ingredienti": "Sugo, Mozzarella, Pancetta a cubetti, Uovo, Grana, Pepe nero"
+        },
+        {
+          "nome": "Carlofortina",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Tonno, Pesto, Pomodoro fresco"
+        },
+        {
+          "nome": "Contadina",
+          "prezzi": {
+            "grande": 8.0,
+            "ridotta": 5.0,
+            "pezzo": 3.8
+          },
+          "ingredienti": "Sugo, Mozzarella, Champignon, Melanzane, Zucchine, Pomodoro, Rucola (dopo cottura)"
+        },
+        {
+          "nome": "Del Nonno",
+          "prezzi": {
+            "grande": 9.0,
+            "ridotta": 6.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Salsiccia fresca, Olive taggiasche, Cipolle, Pecorino, Guanciale"
+        },
+        {
+          "nome": "Delicata",
+          "prezzi": {
+            "grande": 6.5,
+            "ridotta": 4.2,
+            "pezzo": 3.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Ciliegino (dopo cottura), Stracchino, Origano"
+        },
+        {
+          "nome": "Diavola",
+          "prezzi": {
+            "grande": 6.5,
+            "ridotta": 4.2,
+            "pezzo": 3.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Salsiccia piccante, Olive"
+        },
+        {
+          "nome": "Elisir",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Pancetta a fette (dopo cottura), Ciliegina, Scamorza"
+        },
+        {
+          "nome": "Fantasia",
+          "prezzi": {
+            "grande": 9.0,
+            "ridotta": 6.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Champignon, Carciofi, Cipolla, Asparagi, Pomodoro, Speck"
+        },
+        {
+          "nome": "Farcita",
+          "prezzi": {
+            "grande": 8.5,
+            "ridotta": 5.3,
+            "pezzo": 5.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Champignon, Carciofi, Prosciutto cotto, Olive, Wurstel, Grana"
+        },
+        {
+          "nome": "Frà Diavolo",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Melanzane, Salsiccia piccante, Paprika, Grana"
+        },
+        {
+          "nome": "Funghi",
+          "prezzi": {
+            "grande": 6.0,
+            "ridotta": 4.0,
+            "pezzo": 3.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Champignon"
+        },
+        {
+          "nome": "Funghi di Carne",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Cardoncello"
+        },
+        {
+          "nome": "Funghi Porcini",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Funghi porcini"
+        },
+        {
+          "nome": "Genovese",
+          "prezzi": {
+            "grande": 6.0,
+            "ridotta": 4.0,
+            "pezzo": 3.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Pesto alla genovese"
+        },
+        {
+          "nome": "Geppetto",
+          "prezzi": {
+            "grande": 9.0,
+            "ridotta": 6.0,
+            "pezzo": 4.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Gorgonzola, Grana, Pecorino, Tonno, Cipolla"
+        },
+        {
+          "nome": "Gianmy",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Salsiccia fresca, Olive, Ciliegino (dopo cottura), Pecorino"
+        },
+        {
+          "nome": "Giardino",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5,
+            "pezzo": 3.3
+          },
+          "ingredienti": "Sugo, Mozzarella, Ciliegina, Rucola, Grana (dopo cottura)"
+        },
+        {
+          "nome": "Girasole",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Tonno, Pomodoro, Uovo, Gorgonzola"
+        },
+        {
+          "nome": "Giusi",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5,
+            "pezzo": 3.3
+          },
+          "ingredienti": "Sugo, Mozzarella, Champignon, Pancetta a cubetti, Pecorino"
+        },
+        {
+          "nome": "Gongolo",
+          "prezzi": {
+            "grande": 8.5,
+            "ridotta": 5.3,
+            "pezzo": 4.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Tonno, Olive taggiasche, Pinoli, Pomodoro, Pesto"
+        },
+        {
+          "nome": "Greca",
+          "prezzi": {
+            "grande": 6.0,
+            "ridotta": 4.0,
+            "pezzo": 3.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Olive"
+        },
+        {
+          "nome": "Gustosa",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Tonno, Ciliegino, Mais, Origano (dopo cottura)"
+        },
+        {
+          "nome": "Heidi",
+          "prezzi": {
+            "grande": 8.5,
+            "ridotta": 5.3,
+            "pezzo": 4.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Asparagi, Porcini, Grana"
+        },
+        {
+          "nome": "Ichnusa",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Champignon, Melanzane, Prosciutto cotto, Salsiccia piccante"
+        },
+        {
+          "nome": "Il Vecchio l’Alpe",
+          "prezzi": {
+            "grande": 8.5,
+            "ridotta": 5.3,
+            "pezzo": 4.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Cardoncelli, Pancetta, Rucola, Scamorza (dopo cottura)"
+        },
+        {
+          "nome": "Inferno",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5,
+            "pezzo": 3.3
+          },
+          "ingredienti": "Sugo, Mozzarella, Acciughe, Cipolla, Peperoni, Olio piccante"
+        },
+        {
+          "nome": "L’Eclisse",
+          "prezzi": {
+            "grande": 10.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Funghi trifolati, Peperoncini ripieni, Cardi, Guanciale, Pecorino stagionato, Bordo ripieno crema funghi (dopo cottura)"
+        },
+        {
+          "nome": "Margherita",
+          "prezzi": {
+            "grande": 4.8,
+            "ridotta": 3.1,
+            "pezzo": 2.3
+          },
+          "ingredienti": "Sugo, Mozzarella"
+        },
+        {
+          "nome": "Mammolo",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8
+          },
+          "ingredienti": "Sugo, Mozzarella, Asparagi, Uova, Grana"
+        },
+        {
+          "nome": "Mangiafuoco",
+          "prezzi": {
+            "grande": 8.0,
+            "ridotta": 5.0,
+            "pezzo": 3.8
+          },
+          "ingredienti": "Sugo, Mozzarella, Salsiccia piccante, Acciughe, Cipolle, Crema piccante (dopo cottura), Peperoncino"
+        },
+        {
+          "nome": "Maya",
+          "prezzi": {
+            "grande": 9.0,
+            "ridotta": 6.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Bresaola, Rucola, Miele, Noci, Scamorza (dopo cottura)"
+        },
+        {
+          "nome": "McDonald’s",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5,
+            "pezzo": 3.3
+          },
+          "ingredienti": "Sugo, Mozzarella, Hamburger, Patatine, Maionese, Ketchup (dopo cottura)"
+        },
+        {
+          "nome": "Melanzane",
+          "prezzi": {
+            "grande": 6.0,
+            "ridotta": 4.0,
+            "pezzo": 3.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Melanzane"
+        },
+        {
+          "nome": "Mimosa",
+          "prezzi": {
+            "grande": 6.5,
+            "ridotta": 4.2,
+            "pezzo": 3.3
+          },
+          "ingredienti": "Sugo, Mozzarella, Rucola, Mais (dopo cottura)"
+        },
+        {
+          "nome": "Mr. Grace",
+          "prezzi": {
+            "grande": 8.0,
+            "ridotta": 5.0,
+            "pezzo": 3.8
+          },
+          "ingredienti": "Sugo, Mozzarella, Salsiccia fresca, Pomodoro, Gorgonzola, Panna"
+        },
+        {
+          "nome": "Napoli",
+          "prezzi": {
+            "grande": 6.0,
+            "ridotta": 4.0,
+            "pezzo": 3.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Acciughe, Origano"
+        },
+        {
+          "nome": "Nemo",
+          "prezzi": {
+            "grande": 6.5,
+            "ridotta": 4.2,
+            "pezzo": 3.3
+          },
+          "ingredienti": "Sugo, Mozzarella, Patatine, Wurstel"
+        },
+        {
+          "nome": "Pastorella",
+          "prezzi": {
+            "grande": 8.0,
+            "ridotta": 5.0,
+            "pezzo": 3.8
+          },
+          "ingredienti": "Sugo, Mozzarella, Salsiccia, Pancetta a cubetti, Crudo, Speck (dopo cottura)"
+        },
+        {
+          "nome": "Peter",
+          "prezzi": {
+            "grande": 9.0,
+            "ridotta": 6.0,
+            "pezzo": 4.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Cardoncelli, Porcini, Salsiccia fresca, Pancetta, Grana (dopo cottura)"
+        },
+        {
+          "nome": "Pistacchiosa",
+          "prezzi": {
+            "grande": 8.5,
+            "ridotta": 5.3,
+            "pezzo": 4.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Mortadella, Bufala, Guanciale di pistacchio, Ciliegino (dopo cottura)"
+        },
+        {
+          "nome": "Prosciutto Cotto",
+          "prezzi": {
+            "grande": 6.0,
+            "ridotta": 4.0,
+            "pezzo": 3.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Prosciutto cotto"
+        },
+        {
+          "nome": "Prosciutto Crudo",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Prosciutto crudo (dopo cottura)"
+        },
+        {
+          "nome": "Prosciutto e Funghi",
+          "prezzi": {
+            "grande": 6.5,
+            "ridotta": 4.2,
+            "pezzo": 3.3
+          },
+          "ingredienti": "Sugo, Mozzarella, Prosciutto cotto, Funghi"
+        },
+        {
+          "nome": "Pugliese",
+          "prezzi": {
+            "grande": 6.5,
+            "ridotta": 4.2,
+            "pezzo": 3.4
+          },
+          "ingredienti": "Sugo, Mozzarella, Cipolle, Grana"
+        },
+        {
+          "nome": "Romana",
+          "prezzi": {
+            "grande": 6.5,
+            "ridotta": 4.2,
+            "pezzo": 3.3
+          },
+          "ingredienti": "Sugo, Mozzarella, Capperi, Acciughe, Origano"
+        },
+        {
+          "nome": "Rustica",
+          "prezzi": {
+            "grande": 8.0,
+            "ridotta": 5.0,
+            "pezzo": 3.8
+          },
+          "ingredienti": "Sugo, Mozzarella, Rucola, Speck, Grana (dopo cottura)"
+        },
+        {
+          "nome": "Sa Cordonera",
+          "prezzi": {
+            "grande": 8.5,
+            "ridotta": 5.3,
+            "pezzo": 4.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Champignon, Acciughe, Capperi, Prosciutto crudo (dopo cottura)"
+        },
+        {
+          "nome": "Sarda",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Champignon, Salsiccia, Pecorino"
+        },
+        {
+          "nome": "Schizzo",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Wurstel, Patatine, Ketchup, Maionese (dopo cottura)"
+        },
+        {
+          "nome": "Sfiziosa",
+          "prezzi": {
+            "grande": 8.0,
+            "ridotta": 5.0,
+            "pezzo": 3.8
+          },
+          "ingredienti": "Sugo, Mozzarella, Champignon, Acciughe, Cipolle, Speck (dopo cottura)"
+        },
+        {
+          "nome": "Tedesca",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Wurstel, Cipolla, Speck in cottura"
+        },
+        {
+          "nome": "Texas",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Champignon, Hamburger, Salsiccia piccante"
+        },
+        {
+          "nome": "Tirolese",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Champignon, Speck, Grana (dopo cottura)"
+        },
+        {
+          "nome": "Tonno e Cipolla",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Tonno, Cipolla"
+        },
+        {
+          "nome": "Tsunami",
+          "prezzi": {
+            "grande": 10.0,
+            "ridotta": 6.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Salsiccia piccante, Acciughe, Pomodoro, Peperoncino, Aglio, Basilico, Bufala (dopo cottura)"
+        },
+        {
+          "nome": "Vegetariana",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Melanzane, Zucchine, Peperoni"
+        },
+        {
+          "nome": "Willy Turner",
+          "prezzi": {
+            "grande": 8.5,
+            "ridotta": 5.3,
+            "pezzo": 4.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Cardoncello, Salsiccia fresca, Scamorza (dopo cottura)"
+        },
+        {
+          "nome": "Zingara",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Olive nere, Peperoni, Acciughe, Olio piccante"
+        }
+      ]
+    },
+    {
+      "categoria": "Pizze al metro",
+      "pizze": [
+        {
+          "nome": "1 m Farcita di Mare",
+          "prezzi": {
+            "grande": 34.0
+          },
+          "ingredienti": "4 Gusti a scelta"
+        },
+        {
+          "nome": "1 m Farcita di Terra",
+          "prezzi": {
+            "grande": 30.0
+          },
+          "ingredienti": "4 Gusti a scelta"
+        },
+        {
+          "nome": "1 m Mare / Margherita",
+          "prezzi": {
+            "grande": 28.0
+          },
+          "ingredienti": ""
+        },
+        {
+          "nome": "1 m Terra / Mare",
+          "prezzi": {
+            "grande": 32.0
+          },
+          "ingredienti": ""
+        },
+        {
+          "nome": "1 m Terra / Margherita",
+          "prezzi": {
+            "grande": 26.0
+          },
+          "ingredienti": ""
+        },
+        {
+          "nome": "1/2 m Farcita di Mare",
+          "prezzi": {
+            "grande": 29.0
+          },
+          "ingredienti": "3 Gusti a scelta"
+        },
+        {
+          "nome": "1/2 m Farcita di Terra",
+          "prezzi": {
+            "grande": 23.0
+          },
+          "ingredienti": "3 Gusti a scelta"
+        },
+        {
+          "nome": "1/2 m Mare / Margherita",
+          "prezzi": {
+            "grande": 22.0
+          },
+          "ingredienti": ""
+        },
+        {
+          "nome": "1/2 m Margherita",
+          "prezzi": {
+            "grande": 15.0
+          },
+          "ingredienti": ""
+        },
+        {
+          "nome": "1/2 m Terra / Mare",
+          "prezzi": {
+            "grande": 27.0
+          },
+          "ingredienti": ""
+        },
+        {
+          "nome": "1/2 m Terra / Margherita",
+          "prezzi": {
+            "grande": 20.0
+          },
+          "ingredienti": ""
+        }
+      ]
+    },
+    {
+      "categoria": "Pizze Rosse",
+      "pizze": [
+        {
+          "nome": "Bufalina",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5
+          },
+          "ingredienti": "Sugo, Bufala, Ciliegino, Basilico (dopo cottura)"
+        },
+        {
+          "nome": "Dotto",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Capperi, Peperoni, Pomodoro, Bufala (dopo cottura)"
+        },
+        {
+          "nome": "Faccia di Vecchia",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Acciughe, Cipolle, Pan grattato, Scamorza (dopo cottura)"
+        },
+        {
+          "nome": "Marinara",
+          "prezzi": {
+            "grande": 4.0,
+            "ridotta": 3.0,
+            "pezzo": 2.0
+          },
+          "ingredienti": "Sugo, Aglio, Origano, Olio extra vergine"
+        },
+        {
+          "nome": "Napoli Verace",
+          "prezzi": {
+            "grande": 8.0,
+            "ridotta": 5.0,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Acciughe, Bufala, Aglio, Origano"
+        },
+        {
+          "nome": "Parmigiana",
+          "prezzi": {
+            "grande": 6.5,
+            "ridotta": 4.2,
+            "pezzo": 3.3
+          },
+          "ingredienti": "Sugo, Melanzane, Grana"
+        },
+        {
+          "nome": "Siciliana",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Sugo, Acciughe, Capperi, Olive, Olio extra vergine, Origano"
+        }
+      ]
+    },
+    {
+      "categoria": "Pizze Bianche",
+      "pizze": [
+        {
+          "nome": "Allegrella",
+          "prezzi": {
+            "grande": 8.0,
+            "ridotta": 5.0,
+            "pezzo": 3.7
+          },
+          "ingredienti": "Mozzarella, Champignon, Acciughe, Pancetta, Gorgonzola, Pomodoro"
+        },
+        {
+          "nome": "America",
+          "prezzi": {
+            "grande": 6.5,
+            "ridotta": 4.2,
+            "pezzo": 3.3
+          },
+          "ingredienti": "Mozzarella, Gorgonzola, Cipolla"
+        },
+        {
+          "nome": "Carrettera",
+          "prezzi": {
+            "grande": 6.0,
+            "ridotta": 4.0,
+            "pezzo": 3.0
+          },
+          "ingredienti": "Mozzarella, Pomodoro, Basilico"
+        },
+        {
+          "nome": "Casareccia",
+          "prezzi": {
+            "grande": 8.5,
+            "ridotta": 5.3,
+            "pezzo": 4.0
+          },
+          "ingredienti": "Mozzarella, Cardoncelli, Salsiccia fresca, Olio piccante, Prosciutto crudo (dopo cottura)"
+        },
+        {
+          "nome": "Catalana",
+          "prezzi": {
+            "grande": 6.5,
+            "ridotta": 4.2,
+            "pezzo": 3.3
+          },
+          "ingredienti": "Mozzarella, Ciliegino, Cipolla, Olio extra vergine, Sale (dopo cottura)"
+        },
+        {
+          "nome": "Desirè",
+          "prezzi": {
+            "grande": 6.5,
+            "ridotta": 4.2,
+            "pezzo": 3.3
+          },
+          "ingredienti": "Mozzarella, Gorgonzola, Noci (dopo cottura)"
+        },
+        {
+          "nome": "Fiocco di Neve",
+          "prezzi": {
+            "grande": 8.0,
+            "ridotta": 5.0,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Mozzarella, Gorgonzola, Pecorino, Grana, Crema piccante, Stracchino (dopo cottura)"
+        },
+        {
+          "nome": "Fitness",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Mozzarella, Zucchine, Mais, Stracchino (dopo cottura)"
+        },
+        {
+          "nome": "Giulietta",
+          "prezzi": {
+            "grande": 9.0,
+            "ridotta": 6.0
+          },
+          "ingredienti": "Mozzarella, Champignon, Prosciutto cotto, Olive, Carciofi, Salsiccia, Acciughe"
+        },
+        {
+          "nome": "Matilde",
+          "prezzi": {
+            "grande": 8.0,
+            "ridotta": 5.0
+          },
+          "ingredienti": "Mozzarella, Melanzane a fungetto, Bufala, Grana"
+        },
+        {
+          "nome": "Morgana",
+          "prezzi": {
+            "grande": 8.0,
+            "ridotta": 5.0,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Mozzarella, Cipolle, Olive taggiasche, Salsiccia piccante, Grana"
+        },
+        {
+          "nome": "Pimpa",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8
+          },
+          "ingredienti": "Mozzarella, Olive, Ciliegino, Radicchio, Bufala (dopo cottura)"
+        },
+        {
+          "nome": "Pinocchio",
+          "prezzi": {
+            "grande": 8.5,
+            "ridotta": 5.3,
+            "pezzo": 4.0
+          },
+          "ingredienti": "Mozzarella, Tonno, Gorgonzola, Salsiccia, Cipolla"
+        },
+        {
+          "nome": "Pisolo",
+          "prezzi": {
+            "grande": 8.0,
+            "ridotta": 5.0,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Mozzarella, Carciofi, Pomodoro, Speck"
+        },
+        {
+          "nome": "Primavera",
+          "prezzi": {
+            "grande": 8.0,
+            "ridotta": 5.0,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Mozzarella, Olive, Acciughe, Ciliegino, Mais, Mozzarella di bufala, Basilico (dopo cottura)"
+        },
+        {
+          "nome": "Raky",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Mozzarella, Prosciutto cotto, Patatine, Zucchine, Grana"
+        },
+        {
+          "nome": "Regina",
+          "prezzi": {
+            "grande": 7.0,
+            "ridotta": 4.5,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Mozzarella, Bufala, Ciliegino, Origano (dopo cottura)"
+        },
+        {
+          "nome": "Ricca",
+          "prezzi": {
+            "grande": 8.0,
+            "ridotta": 5.0,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Mozzarella, Tonno, Pecorino, Acciughe, Olive, Pomodoro"
+        },
+        {
+          "nome": "Tia Dalma",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8
+          },
+          "ingredienti": "Mozzarella, Mortadella, Ciliegino, Maionese (dopo cottura)"
+        },
+        {
+          "nome": "Trevisana",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.8,
+            "pezzo": 3.5
+          },
+          "ingredienti": "Mozzarella, Radicchio, Pancetta, Ciliegino (dopo cottura)"
+        }
+      ]
+    },
+    {
+      "categoria": "Pizze di mare",
+      "pizze": [
+        {
+          "nome": "Ariel",
+          "prezzi": {
+            "grande": 10.0,
+            "ridotta": 6.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Salmone, Gamberetti, Surimi, Panna"
+        },
+        {
+          "nome": "Bianca Nera",
+          "prezzi": {
+            "grande": 8.0,
+            "ridotta": 5.0
+          },
+          "ingredienti": "Mozzarella, Surimi, Gamberetti, Insalata iceberg, Salsa cocktail (dopo cottura)"
+        },
+        {
+          "nome": "Bottarga",
+          "prezzi": {
+            "grande": 8.0,
+            "ridotta": 5.5
+          },
+          "ingredienti": "Mozzarella, Ciliegino, Bottarga (dopo cottura)"
+        },
+        {
+          "nome": "Conchiglia",
+          "prezzi": {
+            "grande": 15.0
+          },
+          "ingredienti": "Mozzarella, Insalata di mare, Gamberoni, Tonno affumicato, Spada affumicato, Bottarga (dopo cottura)"
+        },
+        {
+          "nome": "Cuore Sardo",
+          "prezzi": {
+            "grande": 9.0,
+            "ridotta": 6.0
+          },
+          "ingredienti": "Mozzarella, Carciofi freschi, Pomodoro, Bottarga (dopo cottura)"
+        },
+        {
+          "nome": "Eolo",
+          "prezzi": {
+            "grande": 9.0,
+            "ridotta": 6.0
+          },
+          "ingredienti": "Mozzarella, Tonno, Pesto, Pomodoro, Gamberetti"
+        },
+        {
+          "nome": "Frutti di Mare",
+          "prezzi": {
+            "grande": 11.0,
+            "ridotta": 7.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Insalata di mare, Gamberoni, Cozze, Vongole"
+        },
+        {
+          "nome": "Isola Verde",
+          "prezzi": {
+            "grande": 7.5,
+            "ridotta": 4.7
+          },
+          "ingredienti": "Sugo, Mozzarella, Rucola, Gamberetti"
+        },
+        {
+          "nome": "L’Eclisse di Mare",
+          "prezzi": {
+            "grande": 18.0
+          },
+          "ingredienti": "Mozzarella, Insalata di mare, Asparagi di mare, Gamberoni, Scampi, Cozze, Vongole, Capesante"
+        },
+        {
+          "nome": "Lemon",
+          "prezzi": {
+            "grande": 9.5,
+            "ridotta": 6.3
+          },
+          "ingredienti": "Sugo, Mozzarella, Salmone, Gamberetti, Rucola, Limone (dopo cottura)"
+        },
+        {
+          "nome": "Oasi",
+          "prezzi": {
+            "grande": 12.5
+          },
+          "ingredienti": "Mozzarella, Spada affumicato, Tonno affumicato, Ciliegino, Mais, Insalata iceberg (dopo cottura)"
+        },
+        {
+          "nome": "Panna Salmone",
+          "prezzi": {
+            "grande": 9.0,
+            "ridotta": 6.0
+          },
+          "ingredienti": "Sugo, Mozzarella, Salmone, Panna"
+        },
+        {
+          "nome": "Perla Nera",
+          "prezzi": {
+            "grande": 11.0,
+            "ridotta": 6.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Vongole, Gamberoni, Bottarga (dopo cottura)"
+        },
+        {
+          "nome": "Ricci",
+          "prezzi": {
+            "grande": 12.0
+          },
+          "ingredienti": "Mozzarella, Polpa di ricci, Ciliegino (dopo cottura)"
+        },
+        {
+          "nome": "Royal",
+          "prezzi": {
+            "grande": 13.0
+          },
+          "ingredienti": "Sugo, Gamberoni, Asparagi, Uovo, Pepe nero, Bottarga (dopo cottura)"
+        },
+        {
+          "nome": "Stella del Sulcis",
+          "prezzi": {
+            "grande": 12.0
+          },
+          "ingredienti": "Mozzarella, Zucchine, Gamberetti, Gamberoni, Olive taggiasche, Ciliegino, Bottarga (dopo cottura)"
+        },
+        {
+          "nome": "Stella Marina",
+          "prezzi": {
+            "grande": 12.0
+          },
+          "ingredienti": "Mozzarella, Gamberoni, Salmone, Spada affumicato, Tonno affumicato, Ciliegino (dopo cottura)"
+        },
+        {
+          "nome": "Surimi",
+          "prezzi": {
+            "grande": 6.5
+          },
+          "ingredienti": "Sugo, Mozzarella, Surimi"
+        }
+      ]
+    },
+    {
+      "categoria": "Pizze Speciali",
+      "pizze": [
+        {
+          "nome": "Nuraghe, 5 strati sovrapposti",
+          "prezzi": {
+            "grande": 13.0
+          },
+          "ingredienti": "1° Disco cardoncello, 2° Disco cipolla, 3° Disco salsiccia, 4° Disco patate, Disco carciofi, Pancetta, Scamorza (dopo cottura)"
+        }
+      ]
+    },
+    {
+      "categoria": "Pizze Dolci",
+      "pizze": [
+        {
+          "nome": "Pistatella",
+          "prezzi": {
+            "grande": 9.0,
+            "ridotta": 6.0
+          },
+          "ingredienti": "Bordo ripieno di crema di pistacchio, Nutella, Granella di pistacchio"
+        },
+        {
+          "nome": "Rocher",
+          "prezzi": {
+            "grande": 8.5,
+            "ridotta": 5.5
+          },
+          "ingredienti": "Nutella, Crema alla nocciola"
+        }
+      ]
+    }
+  ]
+}

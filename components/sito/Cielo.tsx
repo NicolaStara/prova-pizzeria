@@ -1,0 +1,105 @@
+"use client";
+import Lenis from "lenis";
+import { useEffect, useRef } from "react";
+import { bus, onFrame, premi } from "@/components/cielo/bus";
+import type { Campo, MondoApi } from "@/components/cielo/mondo";
+
+export const ETICHETTE: [string, string][] = [
+  ["sugo", "Sugo"], ["bufala", "Bufala"], ["ciliegino", "Ciliegino"], ["basilico", "Basilico"],
+  ["peperoncini", "Peperoncini ripieni"], ["guanciale", "Guanciale"], ["cardi", "Cardi"], ["crema", "Crema di funghi"],
+  ["cardoncello", "Cardoncello"], ["cipolla", "Cipolla"], ["salsiccia", "Salsiccia"], ["patate", "Patate"], ["carciofi", "Carciofi"], ["scamorza", "Pancetta e scamorza"],
+  ["gamberoni", "Gamberoni"], ["bottarga", "Bottarga"], ["affumicati", "Tonno e spada affumicati"],
+];
+const LEGGI = 0.62; // parte di ogni atto in cui si legge; nel resto passa la luna
+const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const passo = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+/** La scena 3D dietro la pagina: lo scroll la guida, la pagina le lascia un riquadro (.campo) per ogni atto */
+export default function Cielo() {
+  const tela = useRef<HTMLCanvasElement>(null), tags = useRef<Record<string, HTMLElement | null>>({});
+  useEffect(() => {
+    const html = document.documentElement, canvas = tela.current!, reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let mondo: MondoApi | null = null, morto = false, lenis: Lenis | null = null, raf = 0;
+    const atti = [...document.querySelectorAll<HTMLElement>("section[data-atto]")], menu = document.getElementById("menu")!, testi = atti.map((a) => a.querySelector<HTMLElement>(".testo"));
+    let alti: { top: number; h: number }[] = [], mt = 0, mh = 0, vh = innerHeight;
+    const misura = () => {
+      vh = innerHeight;
+      const y = scrollY; alti = atti.map((a) => { const r = a.getBoundingClientRect(); return { top: r.top + y, h: r.height }; });
+      const m = menu.getBoundingClientRect(); mt = m.top + y; mh = m.height;
+      const campi: Campo[] = atti.map((a) => { const p = a.querySelector(".pagina")!.getBoundingClientRect(), c = a.querySelector(".campo")!.getBoundingClientRect(); return { x: c.left, y: c.top - p.top, w: c.width, h: c.height }; });
+      mondo?.setCampi(campi); mondo?.resize(); segui();
+    };
+    let vecchio = "";
+    const segui = () => {
+      const y = scrollY, fine = atti.length - 1; let u = 0;
+      for (let i = 0; i < fine; i++) {
+        const { top, h } = alti[i], s = clamp((y - top) / h); if (y < top && i) break;
+        if (i === fine - 1) u = i + clamp((y - top) / Math.max(1, h - vh * 0.6)) * 0.98;
+        else u = i + (s < LEGGI ? (s / LEGGI) * 0.5 : 0.5 + ((s - LEGGI) / (1 - LEGGI)) * 0.5);
+      }
+      const sulMenu = y + vh > mt, copre = y >= mt - 1 && y + vh <= mt + mh + 1;
+      if (y + vh / 2 > mt + mh / 2) u = fine + clamp((y + vh - alti[fine].top) / Math.max(1, alti[fine].h)) * 0.99;
+      else if (sulMenu) u = fine - 1 + 0.98;
+      mondo?.setTarget(u); mondo?.setVisible(!copre);
+      // i testi vanno e vengono con la luna; senza 3D restano fermi
+      if (mondo) testi.forEach((t, i) => {
+        if (!t) return;
+        const { top, h } = alti[i], s = (y - top) / h, prima = i && i < fine ? alti[i - 1].h : vh;
+        const v = i >= fine - 1 ? passo(-0.16, -0.02, (y - top) / (i === fine ? vh * 3 : prima)) : (i ? passo(-0.15, -0.02, (y - top) / prima) : 1) * (1 - passo(0.55, 0.70, s));
+        t.style.opacity = v.toFixed(3); t.style.visibility = v < 0.01 ? "hidden" : ""; t.classList.toggle("on", v > 0.35);
+      });
+      html.style.setProperty("--letto", clamp(y / Math.max(1, html.scrollHeight - vh)).toFixed(4));
+      const tono = y + vh * 0.12 > mt && y + 30 < mt + mh ? "menu" : ""; if (tono !== vecchio) { vecchio = tono; html.dataset.menu = tono; }
+    };
+
+    const piatta = () => { html.classList.add("no-webgl"); testi.forEach((t) => { if (t) { t.style.opacity = ""; t.style.visibility = ""; t.classList.add("on"); } }); };
+    html.classList.add("js");
+    const ro = new ResizeObserver(() => misura()); ro.observe(document.body);
+    addEventListener("scroll", segui, { passive: true });
+    misura();
+    void (async () => {
+      try {
+        const { createMondo } = await import("@/components/cielo/mondo");
+        await document.fonts.ready; if (morto) return;
+        mondo = createMondo(canvas, {
+          reduced, tags: tags.current, onPrimo: () => html.classList.add("acceso"), onAperto: () => html.classList.add("aperto"),
+          onFrame: (p) => { for (const f of onFrame) f(p); }, onAtto: (n) => { html.dataset.atto = String(n); },
+        });
+        misura();
+      } catch (e) { console.warn("Scena 3D non disponibile", e); piatta(); }
+    })();
+    if (!reduced && matchMedia("(pointer: fine)").matches) {
+      lenis = new Lenis({ lerp: 0.11, anchors: true });
+      const giro = (t: number) => { lenis!.raf(t); raf = requestAnimationFrame(giro); }; raf = requestAnimationFrame(giro);
+      bus.scorri = (y, subito) => lenis!.scrollTo(y, { immediate: subito });
+      bus.ferma = (on) => { html.classList.toggle("fermo", on); if (on) lenis!.stop(); else lenis!.start(); };
+    }
+
+    /* ── la mano sulla pizza: ferma tiene premuto, di lato gira ── */
+    let id = -1, x0 = 0, y0 = 0, d0 = 0, timer = 0;
+    const giu = (e: PointerEvent) => {
+      if (e.button || !(e.target as Element).closest(".campo")) return;
+      id = e.pointerId; x0 = e.clientX; y0 = e.clientY; d0 = bus.drag; clearTimeout(timer); timer = window.setTimeout(() => premi(true), 170);
+    };
+    const muovi = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      const dx = e.clientX - x0; if (Math.abs(dx) + Math.abs(e.clientY - y0) > 9 && !bus.press) clearTimeout(timer);
+      if (Math.abs(dx) > 9 || bus.dragging) { bus.dragging = true; const max = html.dataset.atto === "4" ? 3 : html.dataset.atto === "7" ? 0.35 : 1; bus.drag = clamp(d0 - (dx / innerWidth) * 4.2, -max, max); }
+    };
+    const su = (e: Event) => { if (e instanceof PointerEvent && e.pointerId !== id) return; clearTimeout(timer); id = -1; bus.dragging = false; premi(false); };
+    addEventListener("pointerdown", giu); addEventListener("pointermove", muovi, { passive: true });
+    for (const t of ["pointerup", "pointercancel", "blur"]) addEventListener(t, su);
+    return () => {
+      morto = true; cancelAnimationFrame(raf); clearTimeout(timer); lenis?.destroy(); mondo?.dispose(); ro.disconnect(); premi(false);
+      removeEventListener("scroll", segui); removeEventListener("pointerdown", giu); removeEventListener("pointermove", muovi);
+      for (const t of ["pointerup", "pointercancel", "blur"]) removeEventListener(t, su);
+      html.classList.remove("js", "acceso", "aperto", "no-webgl", "fermo"); delete html.dataset.atto; delete html.dataset.menu;
+    };
+  }, []);
+  return (
+    <div className="cielo" aria-hidden="true">
+      <canvas ref={tela} />
+      {ETICHETTE.map(([id, t]) => <span key={id} className="tag" ref={(e) => { tags.current[id] = e; }}><i>{t}</i></span>)}
+    </div>
+  );
+}

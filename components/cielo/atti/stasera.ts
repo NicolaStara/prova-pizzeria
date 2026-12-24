@@ -1,0 +1,59 @@
+import * as THREE from "three";
+import { LUCE, type Atto, type Qualita } from "../atto";
+import { makeVapore } from "../banco";
+import { cibo } from "../cibo";
+import { lerp, passo } from "../kit";
+import { melanzaneDi } from "../pizze";
+import { scritta } from "../scritta";
+
+const L = 2.34, S = 0.034, H = 0.27; // lato del cartone, spessore, altezza dei fianchi
+
+/** Il cartone: carta grezza con le fibre, il bordo ondulato, e l'eclissi stampata in blu */
+function makeCartone(nome: THREE.Mesh) {
+  const carta = (stampa: boolean) => cibo({ roughness: 0.86, luce: 0.05, glsl: `
+    vec2 q = o.xz + o.y * vec2(.7, .4); float f = fbm(q * vec2(3., 60.)) * .5 + fbm(q * vec2(70., 6.)) * .5, onda = sin(o.x * 190.) * .5 + .5, n = fbm(q * 2.2 + s);
+    col = mix(C(200., 158., 110.), C(170., 126., 80.), f * .8 + (n - .5) * .5); col *= .95 + .07 * onda; col = mix(col, C(120., 78., 42.), smoothstep(.72, .80, vn(q * 130.)) * .25);
+    ${stampa ? `{ vec2 p = o.xz - vec2(0., -.20); float r = length(p) / .46, a = atan(p.y, p.x); /* disco pieno e raggi a pennellata */
+      float raggi = fbm(vec2(cos(a), sin(a)) * 7. + 3.), lungo = 1.12 + pow(raggi, 2.2) * 1.5, ink = max(smoothstep(1.008, .992, r), smoothstep(1.045, 1.065, r) * smoothstep(lungo, lungo - .30, r) * smoothstep(.34, .52, vn(vec2(a * 34., r * 1.4)) * .7 + vn(vec2(a * 80., r)) * .3));
+      ink *= .90 + .10 * f; col = mix(col, C(26., 32., 62.), ink * .94); }` : ""}
+    h = onda * .0012 + f * .0016; ru = .84;` });
+  const onda = cibo({ roughness: 0.9, luce: 0.03, glsl: `
+    float a = (o.x + o.z) * 118., y = t.y, w = abs(y - .5 - .30 * sin(a)), pelle1 = max(smoothstep(.16, .08, y), smoothstep(.84, .92, y));
+    col = mix(C(74., 46., 24.), C(204., 156., 102.), max(pelle1, smoothstep(.17, .07, w))); ru = .9;` });
+  const liscia = carta(false), stampata = carta(true), g = new THREE.Group();
+  /** sottile: l'asse su cui il pannello è sottile; lì davanti c'è la carta, sugli altri lati si vede l'onda */
+  const pannello = (w: number, h: number, d: number, sottile: "x" | "y" | "z", m: THREE.Material = liscia) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), ["x", "x", "y", "y", "z", "z"].map((k) => (k === sottile ? m : onda))); o.castShadow = o.receiveShadow = true; return o; };
+  const vassoio = new THREE.Group(), coperchio = new THREE.Group(), met = L / 2;
+  const base = pannello(L, S, L, "y"); base.position.y = S / 2; vassoio.add(base);
+  for (const [x, z, w, d, k] of [[-met, 0, S, L, "x"], [met, 0, S, L, "x"], [0, met, L, S, "z"], [0, -met, L, S, "z"]] as const) { const f = pannello(w, H, d, k); f.position.set(x, H / 2, z); vassoio.add(f); }
+  // il coperchio gira sullo spigolo dietro; le alette scendono dentro i fianchi
+  const cop = pannello(L + 0.03, S, L + 0.03, "y", stampata); cop.position.set(0, 0, met); coperchio.add(cop);
+  for (const [x, z, w, d, k] of [[-met + 0.05, met, S * 0.8, L * 0.94, "x"], [met - 0.05, met, S * 0.8, L * 0.94, "x"], [0, L - 0.05, L * 0.94, S * 0.8, "z"]] as const) { const f = pannello(w, H * 0.72, d, k); f.position.set(x, -H * 0.36, z); coperchio.add(f); }
+  coperchio.position.set(0, H + S / 2, -met);
+  for (const v of [1, -1]) { const n = nome.clone(); n.rotation.set(v > 0 ? -Math.PI / 2 : Math.PI / 2, 0, 0); n.position.set(0, v * (S / 2 + 0.002), met + 0.62 * 1); coperchio.add(n); }
+  g.add(vassoio, coperchio);
+  return { group: g, coperchio };
+}
+
+/** 7 · Stasera: il cartone aperto sul bancone, la pizza che fuma */
+export async function stasera(q: Qualita): Promise<Atto> {
+  const group = new THREE.Group(), madre = await melanzaneDi(q.renderer, q);
+  const nome = await scritta("L’eclisse", { colore: "#1a203e", alto: 0.62, px: 300, luce: 1 }), scatola = makeCartone(nome);
+  await q.pausa();
+  const pizza = madre.group.clone(true); pizza.children.forEach((f, i) => { const d = madre.fette[i]?.dir; f.position.set((d?.x ?? 0) * 0.012, 0, (d?.y ?? 0) * 0.012); }); pizza.traverse((o) => { if (o.name === "taglio") o.visible = false; }); pizza.position.y = S + 0.002; pizza.rotation.y = 0.5;
+  scatola.group.add(pizza); group.add(scatola.group);
+  // altri cartoni pronti, chiusi e impilati
+  for (const [x, z, r, y] of [[2.55, -1.75, -0.32, 0], [2.48, -1.82, -0.18, H + S], [2.6, -1.78, -0.42, (H + S) * 2]] as const) { const c = scatola.group.clone(true); c.remove(c.children[2]); c.children[1].rotation.x = 0; c.position.set(x, y, z); c.rotation.y = r; group.add(c); }
+  await q.pausa();
+  const vap = makeVapore(2.3, 2.2); vap.mesh.position.set(0, 0.16, 0.15); group.add(vap.mesh);
+  return {
+    group, inf: madre.inf, apertura: 0.03,
+    luce: { ...LUCE, chiave: [0xffdfae, 6.2, 58, 34], contro: [0xfff0dc, 1.2, -26, 40], ombra: 3.4 },
+    banco: { lume: (k) => [0.45, lerp(-80, -30, k), 1.35, 1], farina: 0.12, pezzo: [0, 0, 0.35, 1.2, 0.27] },
+    vista: (k, stretto) => ({ az: lerp(-26, -8, k), el: lerp(17, 30, k), t: [0, stretto ? 0.92 : lerp(0.85, 0.62, k), -0.1], w: stretto ? 3.1 : 3.5, h: lerp(3.5, 3.3, k) }),
+    update({ time, p, fermo }) {
+      const chiuso = passo(0, 0.85, p); scatola.coperchio.rotation.x = -lerp(1.92, 0, chiuso); // si tiene premuto: il cartone si chiude ed è pronta da portare via
+      vap.u.uT.value = fermo ? 3 : time; vap.u.uA.value = 0.55 * (1 - chiuso);
+    },
+  };
+}
