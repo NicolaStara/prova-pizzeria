@@ -34,7 +34,6 @@ export function createMondo(canvas: HTMLCanvasElement, opts: Opz): MondoApi {
   renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; // chiedere gli errori ferma la scheda video
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.info.autoReset = true;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 90);
   const fx = makeFinale(renderer, scene, camera, piccolo), blu = makeMondoBlu(renderer, piccolo), luna = makePalla(piccolo), corona = makeCorona(renderer, piccolo ? 1024 : 2048), natura = makeNatura(POSTI, piccolo);
   blu.u.uMare.value.set(POSTI[5][0], MARE);
@@ -245,8 +244,8 @@ export function createMondo(canvas: HTMLCanvasElement, opts: Opz): MondoApi {
   /* ── cantiere: un atto alla volta, a pezzi. Il primo apre il sito, gli altri si fanno mentre si guarda ── */
   let inCorso = 0;
   const giro = () => new Promise<void>((ok) => { if (document.hidden) setTimeout(ok, 30); else requestAnimationFrame(() => setTimeout(ok, 0)); });
-  /** Mentre chi guarda si muove si lavora solo alla scena che ha davanti o a quella dopo: il resto aspetta che si fermi */
-  const pausa = async () => { do await giro(); while (!disposed && pronto && Math.abs(inCorso - target - 0.5) > 1 && performance.now() - mosso < 260); lavoro = performance.now(); };
+  /** Mentre chi guarda si muove si lavora solo alla scena che ha davanti o a quella dopo: il resto aspetta che si fermi. Se però è lui ad aspettare una scena (attesa), si va avanti senza pause */
+  const pausa = async () => { do await giro(); while (!disposed && pronto && !attesa && Math.abs(inCorso - target - 0.5) > 1 && performance.now() - mosso < 260); lavoro = performance.now(); };
   const q: Qualita = { renderer, piccolo, pausa, luna, obiettivo: fx.obiettivo, ...(piccolo ? { mappa: 1024, raggi: 64, giri: 220 } : { mappa: 2048, raggi: 92, giri: 340 }) };
   void (async () => {
     await base;

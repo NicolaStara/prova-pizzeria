@@ -48,7 +48,7 @@ async function makeStampa() {
   const img = await new THREE.ImageLoader().loadAsync("/privato/pizzaiolo.webp"), orlo = 44, cv = document.createElement("canvas"), c = cv.getContext("2d")!;
   cv.width = img.width + orlo * 2; cv.height = img.height + orlo * 2; c.fillStyle = "#f4efe6"; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, orlo, orlo);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  const alto = 1.42, g = new THREE.PlaneGeometry((alto * cv.width) / cv.height, alto, 10, 14).translate(0, alto / 2, 0), p = g.getAttribute("position");
+  const alto = 1.34, g = new THREE.PlaneGeometry((alto * cv.width) / cv.height, alto, 10, 14).translate(0, alto / 2, 0), p = g.getAttribute("position");
   for (let i = 0; i < p.count; i++) p.setZ(i, 0.05 * (p.getX(i) / 0.57) ** 2 + 0.03 * Math.sin((p.getY(i) / alto) * Math.PI)); g.computeVertexNormals(); // la carta non è mai piatta
   const carta = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: 0.42, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.16 })), base = new THREE.Group(); carta.castShadow = carta.receiveShadow = true; carta.rotation.x = -0.30; base.add(carta);
   return base;
@@ -64,14 +64,14 @@ export async function stasera(q: Qualita): Promise<Atto> {
   scatola.group.add(pizza); group.add(scatola.group);
   // altri cartoni pronti, chiusi e impilati
   for (const [x, z, r, y] of [[2.55, -1.75, -0.32, 0], [2.48, -1.82, -0.18, H + S], [2.6, -1.78, -0.42, (H + S) * 2]] as const) { const c = scatola.group.clone(true); c.remove(c.children[2]); c.children[1].rotation.x = 0; c.position.set(x, y, z); c.rotation.y = r; group.add(c); }
-  if (STAMPA) { const s = await makeStampa(); s.position.set(2.02, 0.004, -0.33); s.rotation.y = -0.34; group.add(s); }
+  if (STAMPA) { const s = await makeStampa(); s.position.set(1.93, 0.004, -0.3); s.rotation.y = -0.34; group.add(s); }
   await q.pausa();
   const vap = makeVapore(2.3, 2.2); vap.mesh.position.set(0, 0.16, 0.15); group.add(vap.mesh);
   return {
     group, inf: madre.inf, apertura: 0.03,
     luce: { ...LUCE, chiave: [0xffdfae, 6.2, 58, 34], contro: [0xfff0dc, 1.2, -26, 40], ombra: 3.4 },
     banco: { lume: (k) => [0.45, lerp(-80, -30, k), 1.35, 1], farina: 0.12, pezzo: [0, 0, 0.35, 1.2, 0.27] },
-    vista: (k, stretto) => ({ az: lerp(-26, -8, k), el: lerp(17, 30, k), t: [STAMPA ? 0.62 : 0, stretto ? 0.92 : lerp(1, 0.72, k), -0.1], w: STAMPA ? 3.9 : stretto ? 3.1 : 3.5, h: stretto ? lerp(3.5, 3.3, k) : lerp(4, 3.7, k) }),
+    vista: (k, stretto) => ({ az: lerp(-26, -8, k), el: lerp(17, 30, k), t: [STAMPA ? 0.62 : 0, stretto ? 0.92 : lerp(1.1, 1.02, k), -0.1], w: STAMPA ? 3.9 : stretto ? 3.1 : 3.5, h: stretto ? lerp(3.5, 3.3, k) : lerp(4.1, 3.95, k) }),
     update({ time, p, fermo }) {
       const chiuso = passo(0, 0.85, p); scatola.coperchio.rotation.x = -lerp(1.92, 0, chiuso); // si tiene premuto: il cartone si chiude ed è pronta da portare via
       vap.u.uT.value = fermo ? 3 : time; vap.u.uA.value = 0.55 * (1 - chiuso);

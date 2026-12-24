@@ -40,7 +40,7 @@ Un solo mondo Three.js resta acceso per tutta la pagina: un bancone di marmo con
 - `components/cielo/mondo.ts` tiene camera, luci e ordine di costruzione
 - `components/cielo/atti/` contiene le scene, una per file o per gruppo
 - `components/cielo/pizze.ts`, `terra.ts`, `mare.ts` fanno pizze e condimenti
-- `public/ingredienti/` contiene gli ingredienti scansionati (CC0 e CC-BY)
+- `public/ingredienti/` contiene gli ingredienti scansionati (CC0 e CC-BY); in `tel/` c'è la serie più leggera per il telefono
 
 Se il computer fatica cala la risoluzione, non la scena. Senza 3D o senza JavaScript la pagina mostra le fotografie in `public/foto/`: se una scena cambia molto, vanno rifatte.
 
