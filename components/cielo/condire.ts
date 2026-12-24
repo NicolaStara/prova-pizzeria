@@ -49,9 +49,26 @@ export function piatto(inf: Infornata, seme: number) {
     },
   };
 }
-/** Punti d'appoggio in cima a ciò che c'è già: serve per la polvere di bottarga */
-export function sopra(sotto: THREE.Object3D[], punti: [number, number][], alto = 1.2) {
-  const r = new THREE.Raycaster(), giu = new THREE.Vector3(0, -1, 0), da = new THREE.Vector3(), out: V3[] = [];
-  for (const [x, z] of punti) { r.set(da.set(x, alto, z), giu); const h = r.intersectObjects(sotto, false)[0]; if (h) out.push([h.point.x, h.point.y, h.point.z]); }
-  return out;
+/** Quanto è alto, in ogni punto, ciò che c'è già: undefined dove sotto non c'è niente. Si passano i triangoli una volta sola, invece di cercarli per ogni punto */
+export function sopra(sotto: THREE.Object3D[], punti: [number, number][]) {
+  const LATO = 0.05, chiave = (a: number, b: number) => a * 4096 + b, cella = (x: number) => Math.floor(x / LATO) + 2048, caselle = new Map<number, number[]>(), quote: (number | undefined)[] = punti.map(() => undefined), M = new THREE.Matrix4(), I = new THREE.Matrix4(), P = new THREE.Vector3();
+  punti.forEach(([x, z], i) => { const k = chiave(cella(x), cella(z)); const l = caselle.get(k); if (l) l.push(i); else caselle.set(k, [i]); });
+  for (const o of sotto) {
+    if (!(o instanceof THREE.Mesh)) continue;
+    const pos = o.geometry.getAttribute("position"), ix = o.geometry.index, quanti = ix ? ix.count : pos.count, v = new Float32Array(pos.count * 3);
+    for (let c = 0; c < (o instanceof THREE.InstancedMesh ? o.count : 1); c++) {
+      M.copy(o.matrixWorld); if (o instanceof THREE.InstancedMesh) { o.getMatrixAt(c, I); M.multiply(I); }
+      for (let i = 0; i < pos.count; i++) P.fromBufferAttribute(pos, i).applyMatrix4(M).toArray(v, i * 3);
+      for (let t = 0; t < quanti; t += 3) {
+        const a = (ix ? ix.getX(t) : t) * 3, b = (ix ? ix.getX(t + 1) : t + 1) * 3, d = (ix ? ix.getX(t + 2) : t + 2) * 3, ax = v[a], az = v[a + 2], bx = v[b] - ax, bz = v[b + 2] - az, dx = v[d] - ax, dz = v[d + 2] - az, area = bx * dz - bz * dx;
+        if (Math.abs(area) < 1e-12) continue;
+        const x1 = cella(ax + Math.max(0, bx, dx)), z0 = cella(az + Math.min(0, bz, dz)), z1 = cella(az + Math.max(0, bz, dz));
+        for (let x = cella(ax + Math.min(0, bx, dx)); x <= x1; x++) for (let z = z0; z <= z1; z++) for (const i of caselle.get(chiave(x, z)) ?? []) {
+          const px = punti[i][0] - ax, pz = punti[i][1] - az, m = (px * dz - pz * dx) / area, n = (bx * pz - bz * px) / area; if (m < 0 || n < 0 || m + n > 1) continue;
+          const y = v[a + 1] + m * (v[b + 1] - v[a + 1]) + n * (v[d + 1] - v[a + 1]); if (y > (quote[i] ?? -Infinity)) quote[i] = y;
+        }
+      }
+    }
+  }
+  return quote;
 }

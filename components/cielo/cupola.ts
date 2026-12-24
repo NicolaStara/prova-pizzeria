@@ -13,10 +13,10 @@ const TESSERE = /* glsl */ `
     vec3 t = k < .30 ? C(222., 200., 158.) : k < .52 ? C(201., 170., 118.) : k < .70 ? C(176., 138., 84.) : k < .86 ? C(236., 222., 188.) : C(142., 104., 60.);
     return mix(t * (.88 + .24 * h21(c + 9.)), C(214., 202., 180.), fuga); }`;
 export function makeForno(piccolo: boolean, uLuce = { value: 0.05 }) {
-  const g = new THREE.Group(), R = 3.1, zc = -R - 0.55, uT = { value: 0 }, uF = { value: 1 };
+  const g = new THREE.Group(), R = 3.1, zc = -R - 0.55, uT = { value: 0 }, uF = { value: 1 }, /* quanta luce prende la muratura da fuori */ uGiorno = { value: 1 };
   // la funzione delle tessere sta fuori dalla pelle: si aggancia in testa al materiale
   const mosaico = (piega: string) => {
-    const m = cibo({ roughness: 0.3, valori: { uLuce }, fine: true, glsl: `vec2 g; ${piega} float fu, lu; col = tessera(g, fu, lu); h = -fu * .010 + (lu - .5) * .003; ru = mix(.40 + lu * .20, .85, fu);` }), base = m.onBeforeCompile;
+    const m = cibo({ roughness: 0.3, valori: { uLuce, uGiorno }, fine: true, glsl: `vec2 g; ${piega} float fu, lu; col = tessera(g, fu, lu); h = -fu * .010 + (lu - .5) * .003; ru = mix(.40 + lu * .20, .85, fu); col *= uGiorno;` }), base = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => { base.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace("float cA = 1.;", `${TESSERE}\nfloat cA = 1.;`); };
     return m;
   };
@@ -34,8 +34,8 @@ export function makeForno(piccolo: boolean, uLuce = { value: 0.05 }) {
     pm.setXYZ(i, x * sm, y * k * sm, z * sm);
   }
   matt.computeVertexNormals();
-  g.add(semina(matt, cibo({ roughness: 0.75, valori: { uLuce }, glsl: `
-    float n = vn3(o * 11. + s * 30.), f = vn3(o * 46. + s * 9.); col = mix(C(122., 42., 32.), C(158., 66., 48.), n * .7 + s * .3); col = mix(col, C(70., 26., 24.), smoothstep(.6, .9, n) * .5); col = mix(col, C(52., 30., 28.), smoothstep(-.12, -.20, o.x) * .75); h = f * .010 + n * .008; ru = .62 + f * .25;` }), posti));
+  g.add(semina(matt, cibo({ roughness: 0.75, valori: { uLuce, uGiorno }, glsl: `
+    float n = vn3(o * 11. + s * 30.), f = vn3(o * 46. + s * 9.); col = mix(C(122., 42., 32.), C(158., 66., 48.), n * .7 + s * .3); col = mix(col, C(70., 26., 24.), smoothstep(.6, .9, n) * .5); col = mix(col, C(52., 30., 28.), smoothstep(-.12, -.20, o.x) * .75); h = f * .010 + n * .008; ru = .62 + f * .25; col *= mix(.4, 1., uGiorno);` }), posti));
   const malta = new THREE.Mesh(trama(72, 1, (u, v) => { const a = Math.PI * u, r = lerp(BOCCA + 0.02, BOCCA + 0.42, v); return [Math.cos(a) * r, Math.sin(a) * r, FRONTE - 0.02]; }), MALTA); g.add(malta);
   // dentro: volta di mattoni refrattari accesa dal fuoco, piano di pietra
   const DENTRO = /* glsl */ `uniform float uT, uF; varying vec3 q; ${RUMORE}
@@ -63,5 +63,5 @@ export function makeForno(piccolo: boolean, uLuce = { value: 0.05 }) {
   g.add(fiamme);
   if (piccolo) g.remove(malta);
   g.traverse((o) => { if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial) o.receiveShadow = true; });
-  return { group: g, uT, uF, uA, R };
+  return { group: g, uT, uF, uA, uGiorno, R };
 }

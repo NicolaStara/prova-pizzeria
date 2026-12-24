@@ -8,9 +8,11 @@ import { totalita, vistaEroe } from "./atti/totalita";
 import { makeMondoBlu } from "./banco";
 import { bus } from "./bus";
 import { makeFinale } from "./finale";
-import { DEG, clamp01, lerp, makeStudio, passo, smooth, type V3 } from "./kit";
+import { provaForno } from "./forno";
+import { DEG, clamp01, lerp, makeStudio, passo, piccolo as telefono, scalda, smooth, type V3 } from "./kit";
 import { ECLISSE, makeCorona, makePalla } from "./luna";
 import { makeNatura } from "./natura";
+import { provaContatto } from "./pizza";
 
 /* u = posizione nel racconto. Ogni atto i occupa [i, i+.5] mentre si legge e [i+.5, i+1] mentre si cammina verso il prossimo:
    le scene stanno in fila sullo stesso bancone e la camera non stacca mai. La luna dell'apertura scende e diventa la palla di pasta.
@@ -26,9 +28,10 @@ type Opz = { reduced: boolean; tags: Record<string, HTMLElement | null>; onPrimo
 const FOV = 26, TAN = Math.tan((FOV / 2) * DEG);
 
 export function createMondo(canvas: HTMLCanvasElement, opts: Opz): MondoApi {
-  const piccolo = Math.min(innerWidth, innerHeight) < 600;
+  const piccolo = telefono();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", stencil: false });
   renderer.toneMapping = THREE.NoToneMapping; renderer.toneMappingExposure = 1; // sviluppa il finale
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; // chiedere gli errori ferma la scheda video
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.info.autoReset = true;
@@ -44,7 +47,11 @@ export function createMondo(canvas: HTMLCanvasElement, opts: Opz): MondoApi {
   scene.add(blu.cielo, blu.lastra, luna.mesh, corona.mesh, natura.group, chiave, chiave.target, contro, contro.target, cielo);
 
   const atti: (Atto | undefined)[] = [], pronti: boolean[] = [], studio = makeStudio(renderer), rifletti = () => { scene.environment = studio.cuoci(LUCE.studio[0], LUCE.studio[1]); };
-  rifletti();
+
+  /** come le ombre disegnano ogni forma: una o tante copie, un lato o due, con tinta o con buchi. Stessi parametri di three, così i programmi sono gli stessi */
+  const ombre = new THREE.Group(), pezzo = new THREE.PlaneGeometry(), bianco = new THREE.Texture();
+  for (const o of [{ side: THREE.BackSide }, { side: THREE.DoubleSide }, { side: THREE.DoubleSide, alphaTest: 0.5 }, { side: THREE.BackSide, map: bianco }, { side: THREE.DoubleSide, map: bianco }]) { const m = new THREE.MeshDepthMaterial(o); ombre.add(new THREE.Mesh(pezzo, m)); if (!("map" in o)) ombre.add(new THREE.InstancedMesh(pezzo, m.clone(), 1)); }
+  if (luna.mesh.customDepthMaterial) ombre.add(new THREE.Mesh(luna.mesh.geometry, luna.mesh.customDepthMaterial));
 
   /* ── misure ── */
   let W = 1, H = 1, stretto = false, dpr = Math.min(devicePixelRatio || 1, piccolo ? 1.75 : 2), campi: Campo[] = [];
@@ -139,13 +146,16 @@ export function createMondo(canvas: HTMLCanvasElement, opts: Opz): MondoApi {
   });
 
   let target = 0, u = 0, raf = 0, last = 0, visible = true, disposed = false, pronto = false, salta = true, attesa = 0;
-  let time = 0, p = 0, drag = 0, lento = 0, apri = 0, aperto = false, acceso = -1, mosso = 0, lavoro = 0;
+  let time = 0, p = 0, drag = 0, lento = 0, apri = 0, aperto = false, acceso = -1, mosso = 0, lavoro = 0, fatica = false, conta = 0, accesa = false;
   const larghe: Record<string, number> = {}, saliti: Record<string, number> = {}, mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   const onMouse = (e: PointerEvent) => { if (e.pointerType === "mouse") { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; } };
   addEventListener("pointermove", onMouse, { passive: true });
   function frame(now: number) {
     raf = 0;
     if (disposed || !visible || document.hidden) return;
+    // schermi a 120 Hz: metà dei fotogrammi, ma tutti alla stessa distanza. E dopo venti secondi senza un gesto ne bastano trenta al secondo
+    const riposo = now - mosso > 20000;
+    if (now - last < (riposo ? 30 : 9.5)) { raf = requestAnimationFrame(frame); return; }
     const raw = Math.max(0, now - last) / 1000, dt = Math.min(raw || 0.016, 1 / 30);
     last = now; time += opts.reduced ? 0 : dt;
     const segui = (v: number) => 1 - Math.exp(-v * dt);
@@ -153,13 +163,14 @@ export function createMondo(canvas: HTMLCanvasElement, opts: Opz): MondoApi {
 
     for (const c of prova.children.slice()) { prova.remove(c); if (c instanceof THREE.InstancedMesh) c.dispose(); }
     for (let n = pronto ? 1 : 4; n && coda.length; n--) prova.add(coda.shift()!);
-    if (pronto && raw < 0.2 && now - lavoro > 200) lento = lerp(lento, raw > 0.022 ? 1 : 0, 0.02); // se la macchina fatica cala la risoluzione, non la scena. I fotogrammi persi per costruire non contano
-    if (lento > (dpr > 1.1 ? 0.35 : 0.6) && dpr > 0.8) { dpr = Math.max(0.8, dpr - 0.2); lento = 0; resize(); }
+    if (pronto && !riposo && raw < 0.2 && now - lavoro > 200) lento = lerp(lento, raw > 0.022 ? 1 : 0, 0.02); // se la macchina fatica cala la risoluzione, non la scena. I fotogrammi persi per costruire non contano
+    if (lento > (dpr > 1.1 ? 0.35 : 0.6) && dpr > 0.8) { dpr = Math.max(0.8, dpr - 0.2); lento = 0; fatica = true; resize(); }
 
     u = opts.reduced || salta || Math.abs(target - u) > 2.5 ? target : lerp(u, target, segui(7.5));
-    salta = false; if (Math.abs(target - u) > 0.002 || bus.press || bus.dragging) mosso = now;
+    salta = false;
     p = lerp(p, bus.press ? 1 : 0, segui(bus.press ? 3.4 : 2.2));
     if (!bus.press && p < 0.0005) p = 0;
+    if (Math.abs(target - u) > 0.002 || p || bus.dragging || Math.abs(bus.drag) > 0.002 || apri < 1 || attesa || Math.abs(mouse.x - mouse.sx) + Math.abs(mouse.y - mouse.sy) > 0.004) mosso = now;
     if (pronto) apri = opts.reduced || u > 0.6 ? 1 : Math.min(1, apri + Math.min(raw, 0.1) / 3.0);
     if (!aperto && apri > 0.45) { aperto = true; opts.onAperto(); }
 
@@ -184,23 +195,26 @@ export function createMondo(canvas: HTMLCanvasElement, opts: Opz): MondoApi {
     illumina(A, B, s, v.az / DEG, luce, tr > 0 ? Math.sin(Math.PI * s) * 4 : 0);
     blu.u.uFuoco.value.w = 0; blu.u.uMezzo.value = tr > 0 ? (POSTI[i][0] + POSTI[i + 1][0]) / 2 : 1e4; blu.lastra.position.x = T.x;
     apparecchia(0, i, k, az0, luce); if (tr > 0) apparecchia(1, i + 1, 0, az0, luce, i ? 1 : passo(0.72, 1, tr));
-    muoviLuna(i, tr, coperta, v, time); natura.mostra(i, tr > 0);
+    muoviLuna(i, tr, coperta, v, time); natura.mostra(i, tr > 0, 1 - coperta * 0.97);
     blu.chiaro(v.az / DEG + 180, v.el / DEG); blu.u.uBuio.value = buio;
     blu.u.uInv.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
     const ef = atti[n]?.effetti; fx.u.uAfa.value = opts.reduced ? 0 : (ef?.afa ?? 0) * (1 - (tr < 0.5 ? tr : 1 - tr) * 2); fx.u.uLuce.value = 1 + (ef?.lampo ?? 0);
     fx.u.uFuoco.value.set(v.r - 0.12, lerp(atti[i]?.apertura ?? 0.05, tr > 0 ? atti[i + 1]?.apertura ?? 0.05 : 0, tr > 0 ? s : 0) + (tr > 0 ? Math.sin(Math.PI * s) * 0.05 : 0));
-    fx.disegna();
+    // le ombre costano quanto un'altra scena: a camera ferma le pizze girano così piano che basta rifarle ogni tre fotogrammi
+    renderer.shadowMap.autoUpdate = conta++ % (atti[n]?.vivo || prova.children.length ? 1 : now - mosso > 400 ? 3 : fatica ? 2 : 1) === 0;
+    fx.disegna(atti.some((a) => a?.group.visible && a.effetti?.granelli));
 
     /* ── etichette ── */
     const fk = n === i ? k : 0, fe = n === i ? tr * 2 : (tr - 1) * 2, et = (pronti[n] && atti[n]?.etichette) || {}, posti: [number, number, number][] = [];
     for (const id in opts.tags) {
       const el2 = opts.tags[id], d = et[id];
       if (!el2) continue;
-      const o = d ? passo(d[0], d[0] + 0.06, fk + Math.min(0, fe)) * (1 - passo(d[1] - 0.06, d[1], fk + Math.max(0, fe))) : 0;
+      const quando = d ? passo(d[0], d[0] + 0.06, fk + Math.min(0, fe)) * (1 - passo(d[1] - 0.06, d[1], fk + Math.max(0, fe))) : 0;
+      const q = d && quando > 0.001 ? V.copy(d[2]()).project(camera) : V, o = quando && quando * (1 - passo(1, 1.06, Math.abs(q.x))); // ciò che è uscito di lato non ha più etichetta
       if (el2.dataset.o !== o.toFixed(2)) { el2.dataset.o = o.toFixed(2); el2.style.opacity = o.toFixed(3); el2.style.visibility = o < 0.01 ? "hidden" : "visible"; }
       if (o < 0.01 || !d) continue;
       // dentro lo schermo; e se due cartellini si coprono, il secondo sale con un gambo più lungo
-      const q = V.copy(d[2]()).project(camera), lato = d[3] ?? 0, mezza = (larghe[id] ??= (el2.firstElementChild as HTMLElement).offsetWidth / 2), prima = lato < 0 ? mezza * 2 + 34 : lato ? 8 : mezza + 10, dopo = lato > 0 ? mezza * 2 + 34 : lato ? 8 : mezza + 10;
+      const lato = d[3] ?? 0, mezza = (larghe[id] ??= (el2.firstElementChild as HTMLElement).offsetWidth / 2), prima = lato < 0 ? mezza * 2 + 34 : lato ? 8 : mezza + 10, dopo = lato > 0 ? mezza * 2 + 34 : lato ? 8 : mezza + 10;
       const x = Math.min(W - dopo, Math.max(prima, ((q.x + 1) / 2) * W)), y = ((1 - q.y) / 2) * H;
       if (!lato) { let su = 0; for (const [px, py, pm] of posti) if (Math.abs(px - x) < pm + mezza + 6 && Math.abs(py - (y - su)) < 36) su = y - py + 38; posti.push([x, y - su, mezza]); saliti[id] = lerp(saliti[id] ?? su, su, segui(8)); el2.style.setProperty("--su", `${saliti[id].toFixed(1)}px`); }
       el2.dataset.lato ??= String(lato); el2.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
@@ -208,43 +222,55 @@ export function createMondo(canvas: HTMLCanvasElement, opts: Opz): MondoApi {
     opts.onFrame(p);
     raf = requestAnimationFrame(frame);
   }
-  const via = () => { if (!raf && visible && !document.hidden && !disposed) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const via = () => { if (!raf && accesa && visible && !document.hidden && !disposed) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   document.addEventListener("visibilitychange", via);
-  const rifai = () => { blu.rifai(); corona.cuoci(); rifletti(); atti.forEach((x) => x?.inf?.rifai()); via(); };
+  const rifai = () => { blu.cuoci(); corona.cuoci(); rifletti(); atti.forEach((x) => x?.inf?.rifai()); via(); };
   canvas.addEventListener("webglcontextrestored", rifai);
 
-  prepara(blu.lastra); prepara(luna.mesh); prepara(corona.mesh);
   resize();
-  via();
-  opts.onPrimo();
+  /* ── accensione: i materiali di base si chiedono tutti insieme e si aspetta senza fermare la pagina; intanto c’è l’eclissi in fotografia ── */
+  const base = scalda(renderer, [...fx.prove, blu.prova, corona.prova, provaForno(renderer), provaContatto()]);
+  const accensione = (async () => {
+    await scalda(renderer, studio.prove()); if (disposed) return;
+    rifletti(); scene.add(ombre);
+    const scena = fx.compila(scene); await base; await scena; if (disposed) return;
+    scene.remove(ombre); blu.cuoci(); corona.cuoci(); prepara(blu.lastra); prepara(luna.mesh); prepara(corona.mesh);
+    accesa = true; via(); opts.onPrimo();
+  })();
+  /** Gli ingredienti sparsi si scaricano fino a due scene avanti a chi guarda, non tutti subito */
+  const forniti = new Set<number>(), rifornisci = (sola?: number) => Promise.all(POSTI.map((_, i) => {
+    if (forniti.has(i) || (sola === undefined ? i < target - 1.5 || i > target + 2 : i !== sola)) return;
+    forniti.add(i); return natura.carica(i, async (o) => { await fx.compila(o); prepara(o); });
+  }));
   /* ── cantiere: un atto alla volta, a pezzi. Il primo apre il sito, gli altri si fanno mentre si guarda ── */
   let inCorso = 0;
   const giro = () => new Promise<void>((ok) => { if (document.hidden) setTimeout(ok, 30); else requestAnimationFrame(() => setTimeout(ok, 0)); });
   /** Mentre chi guarda si muove si lavora solo alla scena che ha davanti o a quella dopo: il resto aspetta che si fermi */
   const pausa = async () => { do await giro(); while (!disposed && pronto && Math.abs(inCorso - target - 0.5) > 1 && performance.now() - mosso < 260); lavoro = performance.now(); };
-  const q: Qualita = { renderer, piccolo, pausa, luna, ...(piccolo ? { mappa: 1024, raggi: 64, giri: 220 } : { mappa: 2048, raggi: 92, giri: 340 }) };
+  const q: Qualita = { renderer, piccolo, pausa, luna, obiettivo: fx.obiettivo, ...(piccolo ? { mappa: 1024, raggi: 64, giri: 220 } : { mappa: 2048, raggi: 92, giri: 340 }) };
   void (async () => {
+    await base;
     const t0 = performance.now(), daFare = FABBRICHE.map((_, i) => i);
     while (daFare.length && !disposed) {
       // prima quello che si sta per vedere
       const qui = Math.floor(target + 0.5), i = daFare.reduce((m, x) => (Math.abs(x - qui) + (x < qui ? 0.5 : 0) < Math.abs(m - qui) + (m < qui ? 0.5 : 0) ? x : m));
       daFare.splice(daFare.indexOf(i), 1); inCorso = i;
       await pausa(); if (disposed) return;
-      const vere = natura.carica(i, async (o) => { await fx.compila(o); prepara(o); }), a = await FABBRICHE[i](q); if (disposed) return;
+      const vere = pronto ? null : rifornisci(i), a = await FABBRICHE[i](q); if (disposed) return;
       a.group.visible = false; a.group.position.set(...POSTI[i]); atti[i] = a; scene.add(a.group);
-      await pausa(); if (disposed) return;
+      await accensione; await pausa(); if (disposed) return;
       await Promise.race([fx.compila(a.group), new Promise((ok) => setTimeout(ok, 6000))]);
       if (disposed) return;
       prepara(a.group);
       while (coda.length && !disposed) { if (!visible || document.hidden) coda.length = 0; await pausa(); }
-      if (!pronto) await Promise.race([vere, new Promise((ok) => setTimeout(ok, 2500))]);
-      pronti[i] = true; pronto = true; via();
+      if (vere) await Promise.race([vere, new Promise((ok) => setTimeout(ok, 1200))]);
+      pronti[i] = true; pronto = true; via(); rifornisci();
       if (process.env.NODE_ENV !== "production") console.info("atto", i, "pronto a", Math.round(performance.now() - t0), "ms");
     }
   })();
 
   return {
-    setTarget(n) { target = n; },
+    setTarget(n) { target = n; if (pronto) void rifornisci(); },
     pronto: (n) => !!pronti[n],
     setVisible(n) { if (n && !visible) salta = true; visible = n; if (n) via(); },
     setCampi(c) { campi = c; },

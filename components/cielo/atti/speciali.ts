@@ -81,7 +81,7 @@ export async function metro(q: Qualita): Promise<Atto> {
       vap.u.uT.value = fermo ? 3 : time;
       const meta = bus.metro < 0.75 ? 0 : 1, [a, b] = bus.gusti, come = `${a}${b}${meta}`; lung = fermo ? meta : lerp(lung, meta, 1 - Math.exp(-dt * 5)); pz.posa(lung);
       if (sotto !== come) { piove = sotto && !fermo ? 0 : 1; sotto = come; pz.gusto(a, b, !!meta); fatto = ""; }
-      piove = Math.min(1, piove + dt / 1.3);
+      piove = Math.min(1, piove + dt / 1.3); atto.vivo = piove < 1 || Math.abs(lung - meta) > 0.002;
       const s = sale(k), dx = pz.group.position.x, fronte = fermo ? 99 : qui(k) + 1.5 + s * 2.4 - dx, ora = `${fronte.toFixed(3)} ${piove.toFixed(3)}`;
       if (ora !== fatto) { fatto = ora; pz.calore.uPosa.value.set(fronte, piove, pz.calore.uPosa.value.z); pz.condisci((x) => Math.min(clamp01((fronte - x) / 1.1), clamp01(piove * 2.2 - (x + 3) * 0.2))); }
       const fin = lerp(0.5, 1, lung), corre = (qui(k) - dx + L / 2 + 0.9) / L; oro.u.uFin.value = fermo ? fin : Math.min(fin, corre + s); oro.u.uPunta.value = fermo ? 0 : 1 - s; oro.mesh.position.x = dx;

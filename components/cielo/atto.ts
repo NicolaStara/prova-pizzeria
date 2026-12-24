@@ -5,7 +5,7 @@ import type { Qualita as Q } from "./pizze";
 import type { Pezzo } from "./banco";
 import type { makePalla } from "./luna";
 
-export type Qualita = Q & { renderer: THREE.WebGLRenderer; piccolo: boolean; /** la palla: prima luna, poi pasta */ luna: ReturnType<typeof makePalla> };
+export type Qualita = Q & { renderer: THREE.WebGLRenderer; piccolo: boolean; /** la palla: prima luna, poi pasta */ luna: ReturnType<typeof makePalla>; /** profondità e messa a fuoco, per le polveri */ obiettivo: Record<"tFondo" | "uCam" | "uFuoco", THREE.IUniform> };
 
 /** k: 0-1 mentre si legge. e: -1-0 mentre entra, 0-1 mentre esce. p: quanto si tiene premuto */
 export type Fase = { k: number; e: number; p: number; dt: number; time: number; drag: number; mx: number; my: number; stretto: boolean; fermo: boolean };
@@ -34,7 +34,9 @@ export type Atto = {
   /** etichette ancorate: da quando a quando, dove, e se il cartellino sta di fianco (-1 sinistra, 1 destra) */
   etichette?: Record<string, [number, number, () => THREE.Vector3, (-1 | 1)?]>;
   /** quanto alza la luce, il calore dell'aria e il bagliore: letti a ogni fotogramma */
-  effetti?: { afa: number; lampo: number };
+  effetti?: { afa: number; lampo: number; /** ha polveri sullo strato 2 */ granelli?: boolean };
+  /** qualcosa cade o si allunga anche se chi guarda sta fermo: le ombre si rifanno a ogni fotogramma */
+  vivo?: boolean;
   /** la superficie infornata: va rifatta se il telefono toglie la scheda video */
   inf?: Infornata;
 };

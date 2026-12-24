@@ -1,12 +1,12 @@
 import * as THREE from "three";
-import { RUMORE } from "./kit";
+import { RUMORE, quadri, type Prova } from "./kit";
 
 /* ── La macchina fotografica ──
    La scena si disegna una volta; poi, a metà risoluzione: ombre negli angoli, sfocato vero di obiettivo, alone delle alte luci.
    L'ultimo passaggio mette insieme tutto e sviluppa: contrasto da pellicola, blu nelle ombre, oro nelle luci, grana */
 
 const PIENO = "varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }";
-const FONDO = /* glsl */ `
+export const FONDO = /* glsl */ `
 uniform sampler2D tFondo; uniform vec4 uCam; /* vicino, lontano, tan mezza altezza, proporzione */
 float dist(vec2 p){ float d = texture2D(tFondo, p).r; return uCam.x * uCam.y / (uCam.y - d * (uCam.y - uCam.x)); }`;
 
@@ -58,19 +58,24 @@ export function makeFinale(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
 
   const quadro = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mMeta), palco = new THREE.Scene(), occhio = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quadro.frustumCulled = false; palco.add(quadro);
   const stampa = (m: THREE.ShaderMaterial, dove: THREE.WebGLRenderTarget | null, da?: { width: number; height: number }) => { if (da) px.value.set(1 / da.width, 1 / da.height); quadro.material = m; renderer.setRenderTarget(dove); renderer.render(palco, occhio); };
+  /** ciò che serve a chi si disegna da solo dopo lo sviluppo: la profondità della scena e la messa a fuoco */
+  const obiettivo = { tFondo: fondo, uCam: cam, uFuoco: u.uFuoco };
   return {
-    u,
+    u, obiettivo, prove: [{ cosa: quadri([mMeta, mSfoca, mOmbre, mLiscia, mGiu, mSu]), camera: occhio }, { cosa: quadri([mFine]), camera: occhio, schermo: true }] as Prova[],
     misura(w: number, h: number) {
       scena.setSize(w, h); const a = Math.max(1, w >> 1), b = Math.max(1, h >> 1); for (const t of [meta, sfoca, ombre, ombre2]) t.setSize(a, b);
       giu.forEach((t, i) => t.setSize(Math.max(1, a >> (i + 1)), Math.max(1, b >> (i + 1)))); su.forEach((t, i) => t.setSize(giu[i].width, giu[i].height));
     },
-    disegna() {
+    /** granelli: ci sono polveri sullo strato 2. Sono più piccole di un pixel sfocato: si stampano per ultime, ognuna già sfocata per conto suo */
+    disegna(granelli = false) {
       cam.value.set(camera.near, camera.far, Math.tan((camera.fov * Math.PI) / 360), camera.aspect); mFine.uniforms.uEsp.value = renderer.toneMappingExposure;
       const om = renderer.shadowMap.autoUpdate; renderer.setRenderTarget(scena); renderer.render(scene, camera); renderer.shadowMap.autoUpdate = false;
       stampa(mMeta, meta, scena); stampa(mSfoca, sfoca, meta); stampa(mOmbre, ombre, meta); stampa(mLiscia, ombre2, meta);
       let da = meta; giu.forEach((t, i) => { mGiu.uniforms.t.value = da.texture; mGiu.uniforms.uPrimo.value = i ? 0 : 1; stampa(mGiu, t, da); da = t; });
       for (let i = su.length - 1; i >= 0; i--) { mSu.uniforms.t.value = da.texture; mSu.uniforms.t2.value = giu[i].texture; stampa(mSu, su[i], da); da = su[i]; }
-      stampa(mFine, null); renderer.shadowMap.autoUpdate = om;
+      stampa(mFine, null);
+      if (granelli) { renderer.autoClear = scene.matrixWorldAutoUpdate = false; camera.layers.set(2); renderer.render(scene, camera); camera.layers.set(0); renderer.autoClear = scene.matrixWorldAutoUpdate = true; }
+      renderer.shadowMap.autoUpdate = om;
     },
     async compila(cosa: THREE.Object3D) { renderer.setRenderTarget(scena); const fatto = renderer.compileAsync(cosa, camera, scene); renderer.setRenderTarget(null); await fatto; },
     dispose() { for (const t of [scena, meta, sfoca, ombre, ombre2, ...giu, ...su]) t.dispose(); scena.depthTexture?.dispose(); for (const m of [mMeta, mSfoca, mOmbre, mLiscia, mGiu, mSu, mFine]) m.dispose(); quadro.geometry.dispose(); },

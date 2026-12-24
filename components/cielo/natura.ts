@@ -38,7 +38,8 @@ export function makeNatura(posti: [number, number, number][], piccolo: boolean) 
   group.add(...attorno, ...strada); const attesa: [Cosa, THREE.Group][] = [];
   const metti = (g: THREE.Group, lista: Posto[], cx: number, cz: number) => { for (const [chi, x, z, ry = 0, rx = 0, rz = 0, s = 1, su = 0] of lista) { const o = new THREE.Group(); o.userData.su = su; o.position.set(cx + x, 0, cz + z); o.rotation.set(rx * G, ry * G, rz * G, "YXZ"); o.scale.setScalar(MISURA[chi] * s); g.add(o); attesa.push([chi, o]); } };
   posti.forEach(([x, , z], n) => { metti(attorno[n], piccolo && !n ? ATTORNO[n].filter((o) => o[2] < 0) : ATTORNO[n], x, z); /* in apertura, da telefono, davanti alla pizza c'è il testo */ if (posti[n + 1]) metti(strada[n], STRADA[n], (x + posti[n + 1][0]) / 2, z); });
-  const P = new THREE.Vector3(), M = new THREE.Matrix4();
+  const P = new THREE.Vector3(), M = new THREE.Matrix4(), pelli: [THREE.MeshStandardMaterial, THREE.Color][] = []; let luce = 1;
+  const schiara = () => { for (const [m, c] of pelli) m.color.copy(c).multiplyScalar(luce); };
   return {
     group,
     /** carica ciò che serve alla scena n; ogni forma arriva una volta e si ripete */
@@ -47,13 +48,14 @@ export function makeNatura(posti: [number, number, number][], piccolo: boolean) 
       await Promise.all([...servono].map(async (chi) => {
         if (arrivi.has(chi)) return; arrivi.set(chi, () => {});
         let f: GLTF; try { f = await scansione(chi); } catch { return; } // manca un ingrediente: il bancone resta com'è
-        f.scene.traverse((o) => { if (!(o instanceof THREE.Mesh)) return; o.castShadow = o.receiveShadow = true; const m = o.material as THREE.MeshStandardMaterial; m.metalness = 0; m.side = THREE.FrontSide; if (chi === "valva") m.side = THREE.DoubleSide;
-          m.roughness = { datterino: 0.22, peperoncino: 0.2, limone: 0.42, cozza: 0.25, valva: 0.3, gambero: 0.35, cipolla: 0.38 }[chi as string] ?? 0.62; if (m.map) m.map.anisotropy = piccolo ? 2 : 4; });
+        f.scene.traverse((o) => { if (!(o instanceof THREE.Mesh)) return; o.castShadow = o.receiveShadow = true; const m = o.material = (o.material as THREE.MeshStandardMaterial).clone(); /* sua: la stessa forma può stare anche su una pizza */ pelli.push([m, m.color.clone()]); m.metalness = 0; m.side = THREE.FrontSide; if (chi === "valva") m.side = THREE.DoubleSide;
+          m.roughness = { datterino: 0.22, peperoncino: 0.2, limone: 0.42, cozza: 0.25, valva: 0.3, gambero: 0.35, cipolla: 0.38 }[chi as string] ?? 0.62; if (m.map) m.map.anisotropy = piccolo ? 2 : 4; }); schiara();
         await pronto(f.scene);
         for (const [c, o] of attesa) if (c === chi) { o.add(f.scene.clone()); o.updateMatrixWorld(true); // posa: il punto più basso tocca la pietra
           let giu = 9; o.traverse((x) => { if (!(x instanceof THREE.Mesh)) return; const p = x.geometry.getAttribute("position"); M.copy(x.matrixWorld); for (let i = 0; i < p.count; i += 3) giu = Math.min(giu, P.fromBufferAttribute(p, i).applyMatrix4(M).y); }); o.position.y += o.userData.su - giu - 0.006; }
       }));
     },
-    mostra(i: number, cammina: boolean) { attorno.forEach((g, n) => { g.visible = n === i || (cammina && n === i + 1); }); strada.forEach((g, n) => { g.visible = n === i || n === i - 1; }); },
+    /** quanta luce: durante l’eclissi sono al buio anche loro */
+    mostra(i: number, cammina: boolean, forza: number) { if (forza !== luce) { luce = forza; schiara(); } attorno.forEach((g, n) => { g.visible = n === i || (cammina && n === i + 1); }); strada.forEach((g, n) => { g.visible = n === i || n === i - 1; }); },
   };
 }

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { RUMORE } from "./kit";
+import { RUMORE, type Prova } from "./kit";
 
 /* ── Il mondo, uno solo per tutto il sito ──
    Il loro bancone blu diventa una lastra di pietra lunga quanto il racconto: le pizze ci stanno in fila e la camera ci cammina accanto.
@@ -17,8 +17,7 @@ function cuociPietra(renderer: THREE.WebGLRenderer, lato: number) {
         gl_FragColor = mix(mix(pietra(q), pietra(q - vec2(12., 0.)), s.x), mix(pietra(q - vec2(0., 12.)), pietra(q - 12.), s.x), s.y); }` });
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), s = new THREE.Scene(), c = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); q.frustumCulled = false; s.add(q);
   const cuoci = () => { const old = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.render(s, c); renderer.setRenderTarget(old); };
-  cuoci();
-  return { rt, cuoci };
+  return { rt, cuoci, prova: { cosa: s, camera: c } as Prova };
 }
 
 /** La notte in una direzione qualsiasi: il cielo la mostra, la pietra la riflette */
@@ -34,7 +33,7 @@ vec3 notte(vec3 d){
 
 export type Pezzo = [x: number, z: number, asse: number, raggio: number, alto: number];
 export function makeMondoBlu(renderer: THREE.WebGLRenderer, piccolo: boolean) {
-  const marmo = new THREE.TextureLoader().load("/ingredienti/marmo.webp"); marmo.wrapS = marmo.wrapT = THREE.RepeatWrapping; marmo.anisotropy = 8;
+  const marmo = new THREE.TextureLoader().load(`/ingredienti/${piccolo ? "tel/" : ""}marmo.webp`); marmo.wrapS = marmo.wrapT = THREE.RepeatWrapping; marmo.anisotropy = 8;
   const pie = cuociPietra(renderer, piccolo ? 1024 : 2048);
   const u = {
     tPietra: { value: pie.rt.texture }, tMarmo: { value: marmo }, uS: { value: new THREE.Vector3(0, 0.4, -1).normalize() }, 
@@ -109,7 +108,7 @@ export function makeMondoBlu(renderer: THREE.WebGLRenderer, piccolo: boolean) {
   lastra.receiveShadow = true; lastra.renderOrder = 5; lastra.frustumCulled = false;
 
   return {
-    cielo, lastra, u, rifai: pie.cuoci,
+    cielo, lastra, u, prova: pie.prova, cuoci: pie.cuoci,
     /** gradi: dove si schiarisce la notte */
     chiaro(az: number, el: number) { const a = (az * Math.PI) / 180, e = (el * Math.PI) / 180; u.uS.value.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); },
     dispose() { pie.rt.dispose(); },

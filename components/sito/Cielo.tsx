@@ -14,6 +14,8 @@ const LEGGI = 0.62; // parte di ogni atto in cui si legge; nel resto passa la lu
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const passo = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
+/** il motore si scarica appena parte la pagina, senza aspettare che React abbia finito */
+const motore = typeof window === "undefined" ? null : import("@/components/cielo/mondo");
 /** La scena 3D dietro la pagina: lo scroll la guida, la pagina le lascia un riquadro (.campo) per ogni atto */
 export default function Cielo() {
   const tela = useRef<HTMLCanvasElement>(null), tags = useRef<Record<string, HTMLElement | null>>({});
@@ -21,11 +23,14 @@ export default function Cielo() {
     const html = document.documentElement, canvas = tela.current!, reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let mondo: MondoApi | null = null, morto = false, lenis: Lenis | null = null, raf = 0;
     const atti = [...document.querySelectorAll<HTMLElement>("section[data-atto]")], menu = document.getElementById("menu")!, testi = atti.map((a) => a.querySelector<HTMLElement>(".testo"));
-    let alti: { top: number; h: number }[] = [], mt = 0, mh = 0, vh = innerHeight;
+    const barra = document.querySelector<HTMLElement>(".testata"), scritto = new Map<string, string>();
+    /** scrive uno stile solo se è cambiato: ogni scrittura costa un ricalcolo */
+    const stile = (e: HTMLElement | null, chi: string, nome: string, v: string) => { if (e && scritto.get(chi + nome) !== v) { scritto.set(chi + nome, v); e.style.setProperty(nome, v); } };
+    let alti: { top: number; h: number }[] = [], mt = 0, mh = 0, vh = innerHeight, tutta = 1;
     const misura = () => {
       vh = innerHeight;
       const y = scrollY; alti = atti.map((a) => { const r = a.getBoundingClientRect(); return { top: r.top + y, h: r.height }; });
-      const m = menu.getBoundingClientRect(); mt = m.top + y; mh = m.height;
+      const m = menu.getBoundingClientRect(); mt = m.top + y; mh = m.height; tutta = Math.max(1, html.scrollHeight - vh);
       const campi: Campo[] = atti.map((a) => { const p = a.querySelector(".pagina")!.getBoundingClientRect(), c = a.querySelector(".campo")!.getBoundingClientRect(); return { x: c.left, y: c.top - p.top, w: c.width, h: c.height }; });
       mondo?.setCampi(campi); mondo?.resize(); segui();
     };
@@ -46,14 +51,14 @@ export default function Cielo() {
         if (!t) return;
         const { top, h } = alti[i], s = (y - top) / h, prima = i && i < fine ? alti[i - 1].h : vh;
         const v = i >= fine - 1 ? passo(-0.16, -0.02, (y - top) / (i === fine ? vh * 3 : prima)) : (i ? passo(-0.15, -0.02, (y - top) / prima) : 1) * (1 - passo(0.55, 0.70, s));
-        t.style.opacity = v.toFixed(3); t.classList.toggle("on", v > 0.35); // invisibile ma sempre raggiungibile da tastiera e lettori di schermo
+        stile(t, String(i), "opacity", v.toFixed(3)); t.classList.toggle("on", v > 0.35); // invisibile ma sempre raggiungibile da tastiera e lettori di schermo
       });
-      canvas.style.setProperty("--oltre", `${Math.min(0, alti[fine].top + alti[fine].h - y - vh).toFixed(0)}px`);
-      html.style.setProperty("--letto", clamp(y / Math.max(1, html.scrollHeight - vh)).toFixed(4));
+      stile(canvas, "tela", "--oltre", `${Math.min(0, alti[fine].top + alti[fine].h - y - vh).toFixed(0)}px`);
+      stile(barra, "barra", "--letto", clamp(y / tutta).toFixed(4)); // sulla barra e non sulla radice: lì farebbe ricalcolare gli stili di tutta la pagina
       const tono = y + vh * 0.12 > mt && y + 30 < mt + mh ? "menu" : ""; if (tono !== vecchio) { vecchio = tono; html.dataset.menu = tono; }
     };
 
-    const piatta = () => { html.classList.add("no-webgl"); testi.forEach((t) => { if (t) { t.style.opacity = ""; t.classList.add("on"); } }); };
+    const piatta = () => { html.classList.add("no-webgl"); scritto.clear(); testi.forEach((t) => { if (t) { t.style.opacity = ""; t.classList.add("on"); } }); };
     html.classList.add("js");
     const ro = new ResizeObserver(() => misura()); ro.observe(document.body);
     addEventListener("scroll", segui, { passive: true });
@@ -63,7 +68,7 @@ export default function Cielo() {
     misura();
     void (async () => {
       try {
-        const { createMondo } = await import("@/components/cielo/mondo");
+        const { createMondo } = await motore!;
         await document.fonts.ready; if (morto) return;
         mondo = createMondo(canvas, {
           reduced, tags: tags.current, onPrimo: () => html.classList.add("acceso"), onAperto: () => html.classList.add("aperto"),

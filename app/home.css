@@ -28,7 +28,7 @@
 main { position: relative; z-index: 1; overflow-x: clip; }
 .atto { position: relative; height: 185svh; color: var(--c); }
 .a0 { height: 165svh; } .a1 { height: 165svh; }
-.a2 { height: 235svh; }
+.a2 { height: 270svh; }
 .a4 { height: 210svh; }
 .a5 { height: 200svh; } .a6 { height: 300svh; } .a7 { height: 160svh; }
 .pagina { position: sticky; top: 0; height: 100svh; }
@@ -50,7 +50,7 @@ main { position: relative; z-index: 1; overflow-x: clip; }
 
 /* il nome si scrive da sinistra a destra, come col pennello */
 .js .testo .nome, .js .testo .marchio { clip-path: inset(-20% 100% -25% -5%); transition: clip-path 1.15s cubic-bezier(.45, .05, .2, 1); }
-.js .testo.on .nome, .js.aperto .testo.on .marchio { clip-path: inset(-20% -12% -25% -5%); }
+.js .testo.on .nome, .js .testo.on .marchio { clip-path: inset(-20% -12% -25% -5%); }
 .js .testo > :not(.nome, h1) { transform: translateY(16px); opacity: 0; transition: transform .6s var(--molla), opacity .45s; }
 .js .testo.on > :not(.nome, h1) { transform: none; opacity: 1; }
 .js .testo.on > :nth-child(2) { transition-delay: .12s; } .js .testo.on > :nth-child(3) { transition-delay: .2s; } .js .testo.on > :nth-child(4) { transition-delay: .28s; }
@@ -61,8 +61,15 @@ main { position: relative; z-index: 1; overflow-x: clip; }
 .a0 h1 { font-weight: 500; display: grid; gap: .6rem; pointer-events: none; }
 .marchio { font-size: clamp(5.4rem, 11.6vw, 13.5rem); line-height: .8; color: var(--giallo); padding: .1em .12em .16em 0; margin-left: -.03em; white-space: nowrap; filter: drop-shadow(0 .06em .12em rgb(10 12 28 / .55)); }
 .a0 .sotto { font-size: clamp(1.15rem, 1.7vw, 1.55rem); line-height: 1.35; } .a0 .sotto > span { display: block; max-width: 24rem; text-wrap: balance; }
-.js .a0 .sotto { opacity: 0; transition: opacity .7s .5s; } .js.aperto .a0 .sotto { opacity: 1; }
-.js:not(.aperto) .a0 .testo > :not(h1) { opacity: 0; }
+/* prima l'eclissi da sola, un attimo dopo il nome si scrive. Conta il tempo dalla prima immagine e non dalla scena 3D: con una rete lenta il testo non aspetta e non sparisce */
+.regia .marchio { animation: scrivi 1.15s cubic-bezier(.45, .05, .2, 1) .5s both; }
+.regia .a0 .sotto, .regia .a0 .testo > :not(h1) { animation: sale .7s var(--molla) 1s both; } .regia .a0 .testo > :not(h1) { animation-delay: 1.15s; }
+@keyframes scrivi { from { clip-path: inset(-20% 100% -25% -5%); } to { clip-path: inset(-20% -12% -25% -5%); } }
+@keyframes sale { from { opacity: 0; transform: translateY(16px); } }
+.regia body:has([data-atto]) .testata::after { transform: scaleX(var(--letto, 0)); }
+/* la stessa eclissi in fotografia, grande come quella 3D, finché quella non è accesa */
+.a0 .campo { container-type: size; }
+.attesa { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(194cqw, 194cqh); height: auto; max-width: none; pointer-events: none; transition: opacity .7s .2s; mask: radial-gradient(closest-side, #000 62%, transparent); } .acceso .attesa { opacity: 0; }
 
 .stato { display: inline-flex; align-items: center; gap: .6rem; font-weight: 600; } .stato::before { content: ""; width: .8rem; height: .8rem; border-radius: 50%; background: var(--notte); box-shadow: 0 0 0 2px var(--c); }
 .stato.si::before { background: var(--giallo); box-shadow: 0 0 0 2px var(--giallo), 0 0 14px var(--giallo); }
@@ -139,13 +146,15 @@ main { position: relative; z-index: 1; overflow-x: clip; }
   .testata nav { position: fixed; inset: 0; z-index: -1; flex-direction: column; justify-content: center; gap: .4rem; padding: 0 var(--bordo); background: var(--giallo); color: var(--notte); visibility: hidden; clip-path: circle(0 at calc(100% - 4rem) 2rem); transition: clip-path .5s var(--molla), visibility .5s; }
   .testata nav a { font: 400 clamp(3rem, 14vw, 4.4rem)/1.1 var(--mano); } .testata.aperta nav { visibility: visible; clip-path: circle(150% at calc(100% - 4rem) 2rem); } .testata.aperta { color: var(--notte); background: none; --b-fondo: var(--notte); --b-testo: var(--giallo); }
   .testo::before { content: none; }
-  .atto .campo, .destra .campo { inset: 9.5% 3% 43%; } .a7 .campo { inset: 9% 3% 55%; }
+  .atto .campo, .destra .campo { inset: 9.5% 3% 43%; } .a7 .campo { inset: 7.5% 3% 45.5%; }
   .atto .testo, .destra .testo { left: 0; right: 0; top: auto; bottom: 0; translate: none; width: auto; gap: .85rem; padding: 3.2rem var(--bordo) calc(1.5rem + env(safe-area-inset-bottom, 0px)); background: linear-gradient(rgb(var(--velo) / 0), rgb(var(--velo) / .78) 4rem); }
   .atto:not(.a0) .testo::after { content: ""; position: absolute; inset: 100% 0 auto; height: 32svh; background: linear-gradient(rgb(var(--velo) / .78), rgb(var(--velo) / 0)); pointer-events: none; }
   .con-ordine .atto .testo { padding-bottom: calc(5.4rem + env(safe-area-inset-bottom, 0px)); }
   .testo h2 { font-size: clamp(2.2rem, 9.6vw, 3.4rem); } .testo h2.nome, .a3 .testo h2.nome, .a7 .testo h2.nome { font-size: clamp(3.8rem, 21vw, 7rem); } .a5 .testo h2.nome { font-size: clamp(3.4rem, 18.5vw, 6.4rem); } .a7 .testo h2.nome { font-size: clamp(3rem, 15.4vw, 6rem); } .a2 .testo > p { max-width: none; } .marchio { font-size: clamp(4.6rem, 25vw, 10rem); }
   .testo > p { font-size: 1.05rem; line-height: 1.42; } .azioni { gap: .7rem .9rem; } .a0 .campo { inset: 9.5% 4% 52%; } .a0 .testo { background: none; } .a0 .sotto { font-size: 1.15rem; }
+  /* l'ultima: testo raccolto e pulsanti in riga, così alla scena resta metà schermo */ .atto.a7 .testo { gap: .6rem; padding-top: 1.6rem; } .atto.a7 .testo::after { height: 12svh; } .a7 .azioni { flex-wrap: nowrap; gap: .8rem; } .a7 .azioni .btn { flex: none; padding-inline: 1rem; } .a7 .premi { min-width: 0; gap: .6rem; padding-right: 0; }
   .a6 { height: 260svh; } .a6 .campo { inset: 9% 2% 52%; } .a6 .testo { gap: .8rem; } .atto.a6 .testo::after { content: none; } .a6 h2 { max-width: none; font-size: clamp(1.7rem, 7.4vw, 2.5rem); }
+  /* bersagli da 48 px per il dito, senza allargare la pagina */ .nome-breve { display: inline-flex; align-items: center; min-height: 48px; } .numeri { gap: 0; } .numeri a { min-height: 48px; } .scelta label::after { content: ""; position: absolute; inset: -4px 0; }
   .metro { display: grid; gap: .55rem; width: 100%; } .opzione { grid-template-columns: 6.6rem 1fr; align-items: center; gap: 0; } .scelta label { flex: 1; } .scelta span { padding: .3rem .4rem; }
   .metro .btn { margin: 0; }
   .menu-testa { grid-template-columns: 1fr; } .filtri { grid-template-columns: minmax(0, 1fr); gap: .5rem; } .categorie { margin: 0 calc(-1 * var(--bordo)); padding-inline: var(--bordo); }
@@ -165,4 +174,4 @@ main { position: relative; z-index: 1; overflow-x: clip; }
 .no-webgl .testo > *, .no-webgl .testo .marchio, .no-webgl .testo .sotto { opacity: 1 !important; clip-path: none !important; transform: none !important; }
 /* senza JavaScript l’ordine non si compone: restano il menu coi prezzi e il telefono */
 .no-webgl:not(.js) :is(.atto button, .apri, .metro, .cerca, .categorie) { display: none; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; transition-delay: 0s !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; } }

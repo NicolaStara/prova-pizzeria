@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { RUMORE, TAU, caso, lerp, type V3 } from "./kit";
+import { RUMORE, TAU, caso, lerp, piccolo, type V3 } from "./kit";
 
 /* ── Ingredienti: forme e pelle. Le misure sono quelle della pizza, raggio 1 = circa 16 cm ── */
 
@@ -30,7 +30,7 @@ export function cibo(p: Pelle) {
         vec3 C(float r, float g, float b){ return pow(vec3(r, g, b) / 255., vec3(2.2)); }
         float cA = 1.; ${Object.keys(p.valori ?? {}).map((k) => `uniform float ${k};`).join(" ")}
         void pelle(vec3 o, vec2 t, float s, inout vec3 col, inout float ru, inout float h){ ${p.glsl} }`)
-      .replace("#include <color_fragment>", `#include <color_fragment>\n float cRu = roughness, cH = 0.; pelle(vO, vT2, vS, diffuseColor.rgb, cRu, cH); diffuseColor.rgb *= mix(vec3(.58, .44, .36), vec3(1.), smoothstep(.022, .070, vY)); /* in basso, contro la pizza, arriva meno luce */${p.rete ? ' diffuseColor.a = cA; if (cA < .02) discard;' : ''}`)
+      .replace("#include <color_fragment>", `#include <color_fragment>\n float cRu = roughness, cH = 0.; pelle(vO, vT2, vS, diffuseColor.rgb, cRu, cH); diffuseColor.rgb *= mix(vec3(.58, .44, .36), vec3(1.), max(smoothstep(.022, .070, vY), smoothstep(-.02, -.06, vY))); /* in basso, contro la pizza, arriva meno luce; più giù è in volo, non appoggiato */${p.rete ? ' diffuseColor.a = cA; if (cA < .02) discard;' : ''}`)
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(cRu, .05, 1.);")
       .replace("#include <normal_fragment_maps>", `
         { ${p.fine ? `vec3 cx = vec3(0.); float rx = 0., hx = 0., hy = 0.;
@@ -43,8 +43,9 @@ export function cibo(p: Pelle) {
   return m;
 }
 
-/** Superficie da una funzione (u, v) → punto */
-export function trama(nu: number, nv: number, f: (u: number, v: number) => V3, chiusa = false) {
+/** Superficie da una funzione (u, v) → punto. Sul telefono la maglia è più larga, se non è fissa */
+export function trama(nu: number, nv: number, f: (u: number, v: number) => V3, chiusa = false, fissa = false) {
+  if (!fissa && piccolo()) { if (nu > 12) nu = Math.round(nu * 0.72); if (nv > 12) nv = Math.round(nv * 0.72); }
   const pos: number[] = [], uv: number[] = [], idx: number[] = [];
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
     pos.push(...f(i / nu, j / nv)); uv.push(i / nu, j / nv);

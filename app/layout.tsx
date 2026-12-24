@@ -20,7 +20,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   // si parte dalla versione con le fotografie: se c'è JavaScript la si toglie prima ancora di disegnare
   return (
     <html lang="it" className={`${testo.variable} ${corsivo.variable} no-webgl`} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: 'document.documentElement.classList.remove("no-webgl")' }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: 'document.documentElement.classList.replace("no-webgl","regia")' }} /></head>
       <body>{children}</body>
     </html>
   );

@@ -8,6 +8,8 @@ export const smooth = (t: number) => t * t * (3 - 2 * t);
 export const passo = (a: number, b: number, x: number) => smooth(clamp01((x - a) / (b - a)));
 export const TAU = Math.PI * 2;
 export const DEG = Math.PI / 180;
+/** Schermo da telefono: meno triangoli, trame più piccole */
+export const piccolo = () => Math.min(innerWidth, innerHeight) < 600;
 
 /** Caso ripetibile: con lo stesso seme esce sempre la stessa pizza */
 export function caso(seme: number) {
@@ -44,6 +46,17 @@ float bolle(vec2 p, float quante, float stretta){ vec2 i = floor(p), f = fract(p
 `;
 
 /** Studio fotografico caldo: ciò che olio, formaggio e pomodoro riflettono */
+/** Una cosa da preparare e la camera che la guarda; schermo: si disegna direttamente sulla pagina */
+export type Prova = { cosa: THREE.Object3D; camera: THREE.Camera; schermo?: boolean };
+const TELA = new THREE.WebGLRenderTarget(4, 4);
+/** Prepara tanti materiali insieme e aspetta senza fermare la pagina. Alla prima visita ognuno costa alla scheda video un decimo di secondo: chiesti uno alla volta, al primo uso, bloccavano tutto per tre secondi */
+export async function scalda(renderer: THREE.WebGLRenderer, prove: Prova[]) {
+  const old = renderer.getRenderTarget(), attese = prove.map(({ cosa, camera, schermo }) => { renderer.setRenderTarget(schermo ? null : TELA); return renderer.compileAsync(cosa, camera); });
+  renderer.setRenderTarget(old); await Promise.all(attese);
+}
+/** Un quadro per ogni materiale che si disegna a tutto campo */
+export const quadri = (mm: THREE.Material[]) => { const s = new THREE.Scene(), g = new THREE.PlaneGeometry(2, 2); s.add(...mm.map((m) => new THREE.Mesh(g, m))); return s; };
+
 export function makeStudio(renderer: THREE.WebGLRenderer) {
   const s = new THREE.Scene();
   const su = { value: new THREE.Color() }, giu = { value: new THREE.Color() };
@@ -63,6 +76,12 @@ export function makeStudio(renderer: THREE.WebGLRenderer) {
   const pm = new THREE.PMREMGenerator(renderer);
   let rt: THREE.WebGLRenderTarget | null = null;
   return {
+    /** compresi i materiali interni dei riflessi: se una versione nuova di three li spostasse, si preparerebbero al primo uso */
+    prove(): Prova[] {
+      const dentro = pm as unknown as { _setSize?(n: number): void; _allocateTargets?(): THREE.WebGLRenderTarget; _blurMaterial?: THREE.Material; _ggxMaterial?: THREE.Material }, camera = new THREE.PerspectiveCamera();
+      dentro._setSize?.(256); dentro._allocateTargets?.().dispose();
+      return [{ cosa: s, camera }, { cosa: quadri([dentro._blurMaterial, dentro._ggxMaterial, new THREE.MeshBasicMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false })].filter((m) => !!m)), camera }];
+    },
     cuoci(alto: THREE.ColorRepresentation, basso: THREE.ColorRepresentation) {
       su.value.set(alto); giu.value.set(basso);
       const old = rt;

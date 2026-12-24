@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { RUMORE, TAU, caso, clamp01, lerp } from "./kit";
+import { RUMORE, TAU, caso, clamp01, lerp, quadri, type Prova } from "./kit";
 
 /* ── Il forno: disegna sulla scheda video le superfici di una pizza, cruda e cotta ──
    Tutto è in unità di raggio: la pizza va da 0 a circa 1. La superficie è srotolata: oltre il piatto, la distanza dal centro
@@ -216,9 +216,19 @@ const IMPACCHETTA = /* glsl */ `
 precision highp float; varying vec2 vUv; uniform sampler2D uAlt;
 void main(){ float h = clamp(texture2D(uAlt, vUv).x * 4. + .5, 0., .99999), a = floor(h * 255.) / 255.; gl_FragColor = vec4(a, fract(h * 255.), 0., 1.); }`;
 
-/** Inforna una ricetta: restituisce le superfici e la quota di ogni punto, che serve per appoggiarci gli ingredienti */
 /** I quattro passaggi di cottura si preparano una volta per tutte le pizze: rifarli ogni volta fermerebbe la pagina */
 const passaggi = new WeakMap<THREE.WebGLRenderer, { mats: THREE.ShaderMaterial[]; uniforms: Record<string, THREE.IUniform> }>();
+function passaggiDi(renderer: THREE.WebGLRenderer) {
+  let p = passaggi.get(renderer);
+  if (!p) {
+    const uniforms = Object.fromEntries(["uForma", "uCiuffi", "uN", "uSeme", "uVelo", "uSugo", "uCotta", "uBrace", "uGiallo", "uFondo", "uAlt", "uPend", "uPx", "uCampo", "uAsse"].map((k) => [k, { value: null }]));
+    p = { uniforms, mats: [ALTEZZE, PENDENZE, COLORI, IMPACCHETTA].map((fragmentShader) => new THREE.ShaderMaterial({ uniforms, fragmentShader, depthTest: false, depthWrite: false, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }" })) };
+    passaggi.set(renderer, p);
+  }
+  return p;
+}
+export const provaForno = (renderer: THREE.WebGLRenderer): Prova => ({ cosa: quadri(passaggiDi(renderer).mats), camera: new THREE.OrthographicCamera() });
+/** Inforna una ricetta: restituisce le superfici e la quota di ogni punto, che serve per appoggiarci gli ingredienti */
 export async function inforna(renderer: THREE.WebGLRenderer, r: Ricetta, lato: number, ancheCruda = false): Promise<Infornata> {
   const forma = makeForma(r), rnd = caso(r.seme * 31 + 7);
   const ciuffi: THREE.Vector4[] = [];
@@ -247,10 +257,7 @@ export async function inforna(renderer: THREE.WebGLRenderer, r: Ricetta, lato: n
     uSeme: { value: r.seme }, uVelo: { value: r.velo }, uSugo: { value: r.sugo }, uCotta: { value: 1 }, uBrace: { value: r.brace }, uGiallo: { value: r.giallo ?? 0 }, uFondo: { value: new THREE.Color(r.fondo ?? 0xf3dcae) },
     uAlt: { value: null as THREE.Texture | null }, uPend: { value: null as THREE.Texture | null }, uPx: { value: new THREE.Vector2(1 / largoT, 1 / altoT) }, uCampo: { value: new THREE.Vector2(...cc) }, uAsse: { value: forma.asse },
   };
-  let pronti = passaggi.get(renderer);
-  const mk = (fragmentShader: string) => new THREE.ShaderMaterial({ uniforms: pronti!.uniforms, fragmentShader, depthTest: false, depthWrite: false, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }" });
-  if (!pronti) { pronti = { mats: [], uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, { value }]) => [k, { value }])) }; pronti.mats = [ALTEZZE, PENDENZE, COLORI, IMPACCHETTA].map(mk); passaggi.set(renderer, pronti); }
-  const { mats, uniforms: comuni } = pronti;
+  const { mats, uniforms: comuni } = passaggiDi(renderer);
   const rt = (w: number, h: number, tipo: THREE.TextureDataType, finale: boolean) => new THREE.WebGLRenderTarget(w, h, {
     type: tipo, depthBuffer: false, generateMipmaps: finale, minFilter: finale ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, magFilter: THREE.LinearFilter, anisotropy: finale ? 8 : 1,
   });

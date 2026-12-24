@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { campo, colonna, raggio, type Infornata } from "./forno";
-import { RUMORE, TAU, lerp } from "./kit";
+import { RUMORE, TAU, lerp, quadri, type Prova } from "./kit";
 
 export const BASE = 0.032; // spessore del disco sotto il condimento
 
@@ -81,15 +81,18 @@ export function sotto(inf: Infornata, { da = 0, a = TAU, giri = 160 }: Opz = {})
 /* ── Ombra di contatto: dove poggia un condimento la pizza è più scura e più unta. Si guarda la pizza dall'alto e si sfuma ── */
 const BIANCO = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); BIANCO.needsUpdate = true;
 export type Contatto = { value: THREE.Texture };
+const nero = () => new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide }), sfumatura = (uniforms: Record<string, THREE.IUniform>) => new THREE.ShaderMaterial({
+  uniforms, depthTest: false, vertexShader: "varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }",
+  // u specchiata: la camera che guarda in giù vede la x al contrario
+  fragmentShader: "varying vec2 v; uniform sampler2D t; uniform vec2 k; void main(){ float s = 0., n = 0.; for (int i = 0; i < 40; i++){ float f = (float(i) + .5) / 40., r = f * f * .085, a = float(i) * 2.39996, w = 1.4 - f; s += texture2D(t, vec2(1. - v.x, v.y) + vec2(cos(a), sin(a)) * r * k).r * w; n += w; } gl_FragColor = vec4(vec3(s / n), 1.); }",
+});
+/** i materiali dell’ombra di contatto, da preparare prima della prima pizza */
+export const provaContatto = (): Prova => { const s = quadri([sfumatura({ t: { value: null }, k: { value: null } }), nero()]); s.add(new THREE.InstancedMesh(new THREE.PlaneGeometry(), nero(), 1)); return { cosa: s, camera: new THREE.OrthographicCamera() }; };
 export function ombreggia(renderer: THREE.WebGLRenderer, inf: Infornata, cosa: THREE.Object3D, dove: Contatto) {
   const [cx, cz] = campo(inf.forma), W = Math.round((512 * cx) / cz), rt = () => new THREE.WebGLRenderTarget(W, 512, { depthBuffer: false, minFilter: THREE.LinearFilter }), a = rt(), b = rt();
   const cam = new THREE.OrthographicCamera(-cx, cx, cz, -cz, 0, 8); cam.position.y = 4; cam.up.set(0, 0, 1); cam.lookAt(0, 0, 0); cam.layers.set(1); cam.updateMatrixWorld();
-  const nero = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide }), sfuma = new THREE.ShaderMaterial({
-    uniforms: { t: { value: a.texture }, k: { value: new THREE.Vector2(0.5 / cx, 0.5 / cz) } }, depthTest: false, vertexShader: "varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }",
-    // u specchiata: la camera che guarda in giù vede la x al contrario
-    fragmentShader: "varying vec2 v; uniform sampler2D t; uniform vec2 k; void main(){ float s = 0., n = 0.; for (int i = 0; i < 40; i++){ float f = (float(i) + .5) / 40., r = f * f * .085, a = float(i) * 2.39996, w = 1.4 - f; s += texture2D(t, vec2(1. - v.x, v.y) + vec2(cos(a), sin(a)) * r * k).r * w; n += w; } gl_FragColor = vec4(vec3(s / n), 1.); }",
-  });
-  const foto = new THREE.Scene(), quadro = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), sfuma), finale = new THREE.Scene(); quadro.frustumCulled = false; quadro.layers.enable(1); finale.add(quadro); foto.overrideMaterial = nero; foto.background = new THREE.Color(0xffffff);
+  const sfuma = sfumatura({ t: { value: a.texture }, k: { value: new THREE.Vector2(0.5 / cx, 0.5 / cz) } });
+  const foto = new THREE.Scene(), quadro = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), sfuma), finale = new THREE.Scene(); quadro.frustumCulled = false; quadro.layers.enable(1); finale.add(quadro); foto.overrideMaterial = nero(); foto.background = new THREE.Color(0xffffff);
   const cuoci = () => {
     const casa = cosa.parent, old = renderer.getRenderTarget(), vista = cosa.visible, p = cosa.position.clone(), r = cosa.rotation.clone(); cosa.visible = true; cosa.position.set(0, 0, 0); cosa.rotation.set(0, 0, 0); foto.add(cosa); foto.updateMatrixWorld(true);
     renderer.setRenderTarget(a); renderer.render(foto, cam); renderer.setRenderTarget(b); renderer.render(finale, cam); renderer.setRenderTarget(old);

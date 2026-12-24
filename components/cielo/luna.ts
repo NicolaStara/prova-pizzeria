@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { trama } from "./cibo";
-import { RUMORE } from "./kit";
+import { RUMORE, type Prova } from "./kit";
 
 /* ── La luna di pasta ──
    All'apertura è la luna che copre la pizza; scorrendo scende sul bancone ed è la palla dell'impasto. Sempre lo stesso oggetto */
@@ -54,7 +54,7 @@ vec3 massa(vec2 q){ // q.x giro 0-1, q.y dal colmo (0) al fondo (1)
 /** La palla: uS quanto è stesa, uLuna quanto è ancora luna */
 export function makePalla(piccolo: boolean) {
   const u = { uS: { value: 0 }, uOnda: { value: 0 }, uLuna: { value: 1 }, uOrlo: { value: 0 }, uAcceso: { value: 0 } };
-  const geo = trama(piccolo ? 96 : 160, piccolo ? 56 : 90, (a, b) => [a, b, 0]);
+  const geo = trama(piccolo ? 96 : 160, piccolo ? 56 : 90, (a, b) => [a, b, 0], false, true);
   const vert = (sh: { vertexShader: string; uniforms: Record<string, unknown> }) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\n${MASSA}\nvarying vec3 vDir;`)
@@ -98,7 +98,6 @@ export function makeCorona(renderer: THREE.WebGLRenderer, lato: number) {
     fragmentShader: `varying vec2 v; ${RUMORE} ${CORONA} void main(){ vec2 q = (v - .5) * 9.; float d = length(q); q *= max(d, 1.004) / max(d, 1e-4); gl_FragColor = vec4(min(corona(q, 1., .35, 0.), vec3(6.)) * smoothstep(4.4, 2.6, d), 1.); }` });
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), s = new THREE.Scene(), c = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); q.frustumCulled = false; s.add(q);
   const cuoci = () => { const old = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.render(s, c); renderer.setRenderTarget(old); };
-  cuoci();
   const u = { tC: { value: rt.texture }, uA: { value: 0 }, uD: { value: 0 }, uV: { value: new THREE.Vector2(-0.7, -0.7) }, uGiro: { value: 0 } };
   const velo = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
@@ -110,7 +109,7 @@ export function makeCorona(renderer: THREE.WebGLRenderer, lato: number) {
         gl_FragColor = vec4(col, 1.); }`,
   }));
   velo.frustumCulled = false; velo.renderOrder = 15;
-  return { mesh: velo, u, cuoci, dispose() { rt.dispose(); } };
+  return { mesh: velo, u, cuoci, prova: { cosa: s, camera: c } as Prova, dispose() { rt.dispose(); } };
 }
 
 /** L'ombra della luna sulla pizza: x, y, raggio e sfumatura, nello spazio di chi guarda. Vale per i materiali passati da qui */

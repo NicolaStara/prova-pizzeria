@@ -20,7 +20,7 @@ function Atto({ n, id, lato = "", children }: { n: number; id: string; lato?: st
       <div className="pagina">
         {/* la stessa scena in fotografia, per chi non ha il 3D: nascosta non si scarica */}
         <picture className="foto"><source media="(max-width: 820px), (max-aspect-ratio: 4/5)" srcSet={`/foto/${n}-tel.webp`} /><img src={`/foto/${n}.webp`} alt="" loading="lazy" decoding="async" width={1600} height={1000} /></picture>
-        <div className="campo" /><div className="testo">{children}</div>
+        <div className="campo">{!n && <picture><img className="attesa" src="/foto/eclissi.webp" alt="" width={900} height={900} fetchPriority="high" /></picture>}</div><div className={n ? "testo" : "testo on"}>{children}</div>
       </div>
     </section>
   );

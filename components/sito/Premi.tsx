@@ -6,7 +6,8 @@ import { onFrame, premi } from "@/components/cielo/bus";
 export default function Premi({ azione }: { azione: string }) {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const f = (p: number) => ref.current?.style.setProperty("--p", p.toFixed(3)), off = () => premi(false);
+    let scritto = "";
+    const f = (p: number) => { const v = p.toFixed(3); if (v !== scritto) ref.current?.style.setProperty("--p", scritto = v); }, off = () => premi(false);
     onFrame.add(f); for (const t of ["pointerup", "pointercancel", "blur"]) addEventListener(t, off);
     return () => { onFrame.delete(f); for (const t of ["pointerup", "pointercancel", "blur"]) removeEventListener(t, off); };
   }, []);

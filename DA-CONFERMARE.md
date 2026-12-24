@@ -20,3 +20,4 @@ Il sito non è pubblicato. Tutti i dati vengono da fonti pubbliche, lette il 24 
 - **Ingredienti in scena.** Le pizze 3D seguono il menu e le foto pubbliche. Cosa va in cottura e cosa dopo è un'ipotesi.
 - **Nomi di marchi nel menu.** "McDonald's", "Nutella" e i personaggi Disney sono marchi registrati: conviene cambiare almeno il primo.
 - **Panettoni e colombe.** Si vedono nelle loro foto ma non nel sito: si vendono ancora?
+- **La fotografia del pizzaiolo.** Nell'ultima scena c'è una stampa con una sua foto vera (mentre impasta). Si vede solo in locale: il file sta in `public/privato/`, escluso da git, e si accende con `NEXT_PUBLIC_FOTO_PIZZAIOLO=1` in `.env.development.local`. Prima di metterla online serve il suo consenso scritto, e meglio ancora una foto nuova. Se si pubblica copiando a mano la cartella `out/`, togliere prima `out/privato/`.

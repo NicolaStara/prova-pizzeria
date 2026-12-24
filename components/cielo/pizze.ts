@@ -149,7 +149,7 @@ export async function makeNuraghe(renderer: THREE.WebGLRenderer, q: Qualita) {
   await q.pausa();
   for (let g = 0; g < 6; g++) alti = alti.map((l, i) => l.map((v, j) => { const p = alti[(i - 1 + NA) % NA][j], n = alti[(i + 1) % NA][j], d = l[Math.max(0, j - 1)], f = l[Math.min(NR, j + 1)]; return g < 1 ? Math.max(v, p, n, d, f) : (p + n + d + f + v * 2) / 6; })); // prima copre gli spigoli, poi li ammorbidisce
   const velo = trama(NA, NR, (u, v) => { const i = Math.round(u * NA), j = Math.round(v * NR), [x, , z] = suolo(i, j), giu = (lembo[i] - CIMA) / 0.6;
-    return [x, alti[i % NA][j] - 0.004 + (0.040 + 0.034 * Math.max(0, giu) * v * v) * Math.sqrt(1 - v ** 4.5) + 0.038 * Math.max(0, giu) * Math.exp(-(((v - 0.86) / 0.09) ** 2)) + onL(x * 7, z * 7, 3) * 0.010, z]; }, true);
+    return [x, alti[i % NA][j] - 0.004 + (0.040 + 0.034 * Math.max(0, giu) * v * v) * Math.sqrt(1 - v ** 4.5) + 0.038 * Math.max(0, giu) * Math.exp(-(((v - 0.86) / 0.09) ** 2)) + onL(x * 7, z * 7, 3) * 0.010, z]; }, true, true);
   const mScamorza = cibo({ roughness: 0.28, luce: 0.20, doppia: true, rete: true, valori: { uCola }, glsl: `
     float n = vn3(o * 13. + 3.), f = vn3(o * 44.); cA = step(t.y + (n - .5) * .10 * step(uCola, .999), uCola * 1.02); float m = vn3(o * 6. + 30.) * .5 + vn3(o * 15. + 9.) * .35 + f * .15; col = mix(C(255., 236., 184.), C(246., 204., 122.), smoothstep(.25, .85, n)); col = mix(col, C(226., 150., 62.), smoothstep(.50, .70, m) * .85); col = mix(col, C(146., 76., 28.), smoothstep(.65, .82, m) * .8);
     h = f * .0026 + n * .006; ru = mix(.10, .30, f);` });
@@ -187,7 +187,8 @@ export async function makeConchiglia(renderer: THREE.WebGLRenderer, q: Qualita) 
   group.updateMatrixWorld(true);
   const dove: [number, number, number][] = [[-0.52, 0.02, 0], [-0.18, 0.12, 1], [0.24, 0.16, 0], [0.55, 0.22, 1], [-0.34, 0.42, 1], [0.04, 0.50, 0], [0.38, 0.52, 1], [0.02, -0.10, 1], [-0.62, 0.28, 0], [0.62, -0.06, 0], [-0.02, 0.74, 1]];
   [mare.tonno(), mare.spada()].forEach((p, t) => {
-    const l = dove.filter((d) => d[2] === t).map(([x, z]) => { const alti = sopra(appoggi, [[x, z], [x + 0.08, z], [x - 0.08, z], [x, z + 0.07], [x, z - 0.07]]).map((v) => v[1]); return { p: [x, Math.max(0.10, ...alti) - 0.004, z] as V3, r: [(rnd() - 0.5) * 0.35, rnd() * TAU, (rnd() - 0.5) * 0.35] as V3, s: lerp(0.8, 1.12, rnd()) }; });
+    const qui = dove.filter((d) => d[2] === t), quote = sopra(appoggi, qui.flatMap(([x, z]): [number, number][] => [[x, z], [x + 0.08, z], [x - 0.08, z], [x, z + 0.07], [x, z - 0.07]]));
+    const l = qui.map(([x, z], i) => { const alti = quote.slice(i * 5, i * 5 + 5).map((y) => y ?? 0); return { p: [x, Math.max(0.10, ...alti) - 0.004, z] as V3, r: [(rnd() - 0.5) * 0.35, rnd() * TAU, (rnd() - 0.5) * 0.35] as V3, s: lerp(0.8, 1.12, rnd()) }; });
     p.g.forEach((g, k) => { const li = l.filter((_, i) => i % p.g.length === k); if (li.length) { const m = semina(g, p.m, li); group.add(m); letto.push(m); } });
   });
   await q.pausa();
@@ -195,10 +196,8 @@ export async function makeConchiglia(renderer: THREE.WebGLRenderer, q: Qualita) 
   group.updateMatrixWorld(true); for (const m of letto) m.computeBoundingSphere();
   const mucchi = dove.map(([x, z]) => [x + (rnd() - 0.5) * 0.1, z + (rnd() - 0.5) * 0.1]), punti = Array.from({ length: q.mappa > 1500 ? 2000 : 900 }, (_, i): [number, number] => { const [x, z] = mucchi[i % mucchi.length], a = rnd() * TAU, d = 0.13 * Math.abs(rnd() + rnd() - 1) * 1.5; return [x + Math.cos(a) * d, z + Math.sin(a) * d]; });
   const grani: { p: V3; r: V3; s: number }[] = [];
-  for (let i = 0; i < punti.length; i += 100) { // pochi alla volta: cercare dove si posano tutti insieme fermava la pagina per un secondo
-    for (const p of sopra([...letto, ...appoggi], punti.slice(i, i + 100))) grani.push({ p: [p[0], p[1] + 0.002, p[2]], r: [rnd() * 6, rnd() * 6, 0], s: lerp(0.0028, 0.0072, rnd() ** 2) });
-    await q.pausa();
-  }
+  sopra([...letto, ...appoggi], punti).forEach((y, i) => { if (y !== undefined) grani.push({ p: [punti[i][0], y + 0.002, punti[i][1]], r: [rnd() * 6, rnd() * 6, 0], s: lerp(0.0028, 0.0072, rnd() ** 2) }); });
+  await q.pausa();
   group.add(semina(sasso(3, 0.6, 1), cibo({ roughness: 0.55, luce: 0.12, glsl: "col = mix(C(226., 148., 30.), C(240., 184., 74.), s); ru = .5;" }), grani));
   ombreggia(renderer, inf, group, sotto.contatto);
   await q.pausa();
